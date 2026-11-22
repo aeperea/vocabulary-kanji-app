@@ -1,0 +1,361 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Headphones,
+  Search,
+  X,
+  Volume2,
+} from 'lucide-react'
+import { VocabularyItem, VocabCategory, VOCAB_CATEGORY_LABELS } from '../../types'
+import { JapaneseText } from '../JapaneseText'
+
+interface VocabularyListProps {
+  vocabulary: VocabularyItem[]
+  chapterNumber: number
+}
+
+export const VocabularyList: React.FC<VocabularyListProps> = ({
+  vocabulary,
+  chapterNumber,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [focusedIndex, setFocusedIndex] = useState<number>(0)
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  // Available categories in this chapter's vocab
+  const availableCategories = useMemo(() => {
+    const categories = new Set<VocabCategory>()
+    vocabulary.forEach((v) => categories.add(v.category))
+    return Array.from(categories)
+  }, [vocabulary])
+
+  // Filtered vocabulary
+  const filteredVocab = useMemo(() => {
+    return vocabulary.filter((item) => {
+      const matchesCategory =
+        selectedCategory === 'all' || item.category === selectedCategory
+
+      const query = searchQuery.trim().toLowerCase()
+      const matchesSearch =
+        !query ||
+        item.word.toLowerCase().includes(query) ||
+        item.reading.toLowerCase().includes(query) ||
+        item.meaning.toLowerCase().includes(query)
+
+      return matchesCategory && matchesSearch
+    })
+  }, [vocabulary, selectedCategory, searchQuery])
+
+  // Keep focusedIndex in valid bounds
+  useEffect(() => {
+    if (focusedIndex >= filteredVocab.length) {
+      setFocusedIndex(Math.max(0, filteredVocab.length - 1))
+    }
+  }, [filteredVocab.length, focusedIndex])
+
+  const focusedWord = filteredVocab[focusedIndex] || null
+
+  // Fast keyboard navigation (Up / Down arrows to follow audio tracks)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't intercept when user is typing in the search input
+      if (document.activeElement?.tagName === 'INPUT') return
+
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault()
+        setFocusedIndex((prev) => {
+          const next = Math.min(filteredVocab.length - 1, prev + 1)
+          itemRefs.current[next]?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          })
+          return next
+        })
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault()
+        setFocusedIndex((prev) => {
+          const next = Math.max(0, prev - 1)
+          itemRefs.current[next]?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          })
+          return next
+        })
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [filteredVocab.length])
+
+  const handleSelectWord = (index: number) => {
+    setFocusedIndex(index)
+    itemRefs.current[index]?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    })
+  }
+
+  const handlePrevWord = () => {
+    if (focusedIndex > 0) {
+      handleSelectWord(focusedIndex - 1)
+    }
+  }
+
+  const handleNextWord = () => {
+    if (focusedIndex < filteredVocab.length - 1) {
+      handleSelectWord(focusedIndex + 1)
+    }
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 pb-20">
+      {/* Audio Navigation Info Banner */}
+      <div className="mb-5 p-3.5 bg-accent-surface/70 border border-accent/20 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-charcoal">
+        <div className="flex items-center gap-2">
+          <Headphones className="w-4 h-4 text-accent flex-shrink-0" />
+          <span className="font-medium text-accent">
+            Genki Ch. {chapterNumber} Audio Pacing Mode
+          </span>
+          <span className="hidden md:inline text-charcoal-muted">
+            &bull; Follow along with the textbook audio tracks
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-charcoal-light">
+          <span>Navigate with </span>
+          <kbd className="px-1.5 py-0.5 bg-paper-card border border-paper-border rounded text-[11px] font-mono font-medium">↑</kbd>
+          <kbd className="px-1.5 py-0.5 bg-paper-card border border-paper-border rounded text-[11px] font-mono font-medium">↓</kbd>
+          <span> or tap to keep your place</span>
+        </div>
+      </div>
+
+      {/* Search & Category Filter */}
+      <div className="space-y-3 mb-6">
+        {/* Search input */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-charcoal-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search in English, Kanji, or Kana (e.g. friend, ともだち, 先生)..."
+            className="w-full pl-10 pr-9 py-2.5 bg-paper-card border border-paper-border rounded-xl text-sm placeholder:text-charcoal-muted/70 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-charcoal-muted hover:text-charcoal"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Category Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+          <button
+            onClick={() => setSelectedCategory('all')}
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+              selectedCategory === 'all'
+                ? 'bg-charcoal text-paper font-semibold shadow-soft'
+                : 'bg-paper-card border border-paper-border text-charcoal-light hover:bg-paper-muted'
+            }`}
+          >
+            All Words ({vocabulary.length})
+          </button>
+
+          {availableCategories.map((cat) => {
+            const info = VOCAB_CATEGORY_LABELS[cat]
+            const count = vocabulary.filter((v) => v.category === cat).length
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-colors ${
+                  selectedCategory === cat
+                    ? 'bg-accent text-white font-semibold shadow-soft'
+                    : 'bg-paper-card border border-paper-border text-charcoal-light hover:bg-paper-muted'
+                }`}
+              >
+                {info?.label || cat} ({count})
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Main Content Area: Responsive Grid / Focused Drawer */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Easy-to-Scan Vocabulary List */}
+        <div className="lg:col-span-7 xl:col-span-8 space-y-2">
+          {filteredVocab.length === 0 ? (
+            <div className="p-8 text-center bg-paper-card rounded-2xl border border-paper-border">
+              <p className="text-sm text-charcoal-muted">No vocabulary matches your search.</p>
+              <button
+                onClick={() => {
+                  setSearchQuery('')
+                  setSelectedCategory('all')
+                }}
+                className="mt-3 text-xs font-semibold text-accent hover:underline"
+              >
+                Clear all filters
+              </button>
+            </div>
+          ) : (
+            filteredVocab.map((item, index) => {
+              const isSelected = index === focusedIndex
+              const catInfo = VOCAB_CATEGORY_LABELS[item.category]
+
+              return (
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[index] = el
+                  }}
+                  onClick={() => handleSelectWord(index)}
+                  className={`group flex items-center justify-between p-3.5 sm:px-4 rounded-xl border transition-all duration-150 cursor-pointer ${
+                    isSelected
+                      ? 'bg-accent-surface border-accent shadow-soft ring-1 ring-accent/30'
+                      : 'bg-paper-card border-paper-border hover:border-paper-border/90 hover:bg-paper-muted/60'
+                  }`}
+                >
+                  {/* Left: Index & Japanese word */}
+                  <div className="flex items-center gap-3 min-w-0 pr-3">
+                    <span
+                      className={`text-[11px] font-mono w-6 text-right flex-shrink-0 ${
+                        isSelected ? 'text-accent font-bold' : 'text-charcoal-muted'
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+
+                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2.5 truncate">
+                      {/* Kanji / Written Form with JapaneseText */}
+                      <span className="text-base sm:text-lg font-medium text-charcoal font-japanese leading-snug">
+                        <JapaneseText text={item.word} />
+                      </span>
+
+                      {/* Pure Kana Reading */}
+                      {item.reading !== item.word && (
+                        <span className="text-xs text-charcoal-muted font-japanese truncate">
+                          {item.reading}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Meaning & Category */}
+                  <div className="flex items-center gap-2 flex-shrink-0 text-right">
+                    <span className="text-xs sm:text-sm font-medium text-charcoal-light">
+                      {item.meaning}
+                    </span>
+
+                    {catInfo && (
+                      <span
+                        className={`hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full border ${catInfo.color}`}
+                      >
+                        {catInfo.shortLabel}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </div>
+
+        {/* Right Column: Sticky Focused Word Detail Card (Desktop) & Floating Sheet (Mobile) */}
+        {focusedWord && (
+          <div className="lg:col-span-5 xl:col-span-4 sticky top-20">
+            <div className="bg-paper-card rounded-2xl border border-paper-border shadow-soft-md p-6 overflow-hidden">
+              {/* Header: Tracker & Category */}
+              <div className="flex items-center justify-between text-xs text-charcoal-muted pb-3 mb-4 border-b border-paper-border">
+                <span className="font-semibold text-accent flex items-center gap-1.5">
+                  <Volume2 className="w-4 h-4 text-accent" />
+                  <span>Word {focusedIndex + 1} of {filteredVocab.length}</span>
+                </span>
+
+                {VOCAB_CATEGORY_LABELS[focusedWord.category] && (
+                  <span
+                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                      VOCAB_CATEGORY_LABELS[focusedWord.category].color
+                    }`}
+                  >
+                    {VOCAB_CATEGORY_LABELS[focusedWord.category].label}
+                  </span>
+                )}
+              </div>
+
+              {/* Main Kanji / Written Form */}
+              <div className="text-center py-2">
+                <div className="text-3xl sm:text-4xl font-bold text-charcoal font-japanese leading-tight mb-2">
+                  <JapaneseText text={focusedWord.word} />
+                </div>
+
+                {/* Pure Kana Reading (Always distinct, pure kana with no kanji) */}
+                <div className="mt-2 py-1.5 px-3 rounded-lg bg-paper-muted inline-block">
+                  <span className="text-xs text-charcoal-muted block text-[10px] uppercase font-semibold tracking-wider">
+                    Pure Kana Reading
+                  </span>
+                  <span className="text-xl sm:text-2xl font-japanese font-medium text-accent">
+                    {focusedWord.reading}
+                  </span>
+                </div>
+              </div>
+
+              {/* English Meaning */}
+              <div className="mt-6 pt-4 border-t border-paper-border text-center">
+                <span className="text-[10px] uppercase font-bold text-charcoal-muted tracking-wider block mb-1">
+                  English Meaning
+                </span>
+                <p className="text-lg font-semibold text-charcoal">
+                  {focusedWord.meaning}
+                </p>
+                {focusedWord.notes && (
+                  <p className="text-xs text-charcoal-muted mt-2 italic">
+                    Note: {focusedWord.notes}
+                  </p>
+                )}
+              </div>
+
+              {/* Fast Step Navigation Buttons */}
+              <div className="mt-6 pt-4 border-t border-paper-border flex items-center justify-between gap-3">
+                <button
+                  onClick={handlePrevWord}
+                  disabled={focusedIndex === 0}
+                  className={`flex-1 flex items-center justify-center gap-1 py-2 px-3 rounded-xl border text-xs font-semibold transition-colors ${
+                    focusedIndex > 0
+                      ? 'bg-paper text-charcoal border-paper-border hover:bg-paper-muted'
+                      : 'text-charcoal-muted/40 border-paper-border/40 cursor-not-allowed'
+                  }`}
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
+
+                <button
+                  onClick={handleNextWord}
+                  disabled={focusedIndex === filteredVocab.length - 1}
+                  className={`flex-1 flex items-center justify-center gap-1 py-2 px-3 rounded-xl text-xs font-semibold transition-colors ${
+                    focusedIndex < filteredVocab.length - 1
+                      ? 'bg-accent text-white hover:bg-accent-hover'
+                      : 'bg-paper text-charcoal-muted/40 border border-paper-border/40 cursor-not-allowed'
+                  }`}
+                >
+                  <span>Next</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="mt-3 text-center text-[11px] text-charcoal-muted hidden sm:block">
+                Use <kbd className="px-1 py-0.5 bg-paper rounded border border-paper-border font-mono text-[10px]">↑</kbd> and <kbd className="px-1 py-0.5 bg-paper rounded border border-paper-border font-mono text-[10px]">↓</kbd> to keep audio sync
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,71 @@
+import React from 'react'
+import { Link } from '@tanstack/react-router'
+import { BookOpen, ChevronRight, Home } from 'lucide-react'
+import { Chapter } from '../types'
+
+interface HeaderProps {
+  currentChapter?: Chapter
+  activeSection?: 'kanji' | 'vocab' | 'overview'
+}
+
+export const Header: React.FC<HeaderProps> = ({ currentChapter, activeSection }) => {
+  return (
+    <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-paper-border px-4 py-3 transition-colors">
+      <div className="max-w-5xl mx-auto flex items-center justify-between">
+        {/* Left: Branding & Breadcrumbs */}
+        <div className="flex items-center space-x-2 text-sm overflow-hidden">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-medium text-charcoal hover:text-accent transition-colors flex-shrink-0"
+          >
+            <div className="w-7 h-7 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <span className="font-semibold tracking-tight text-charcoal">GENKI STUDY</span>
+          </Link>
+
+          {currentChapter && (
+            <>
+              <ChevronRight className="w-4 h-4 text-charcoal-muted flex-shrink-0" />
+              <Link
+                to="/chapter/$chapterId"
+                params={{ chapterId: String(currentChapter.number) }}
+                className="font-medium text-charcoal-muted hover:text-accent truncate flex-shrink-0"
+              >
+                Ch. {currentChapter.number}
+              </Link>
+            </>
+          )}
+
+          {activeSection && (
+            <>
+              <ChevronRight className="w-4 h-4 text-charcoal-muted flex-shrink-0" />
+              <span className="text-accent font-medium capitalize flex-shrink-0">
+                {activeSection === 'vocab' ? 'Vocabulary' : activeSection}
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Right: Quick Home / Volume Tag */}
+        <div className="flex items-center space-x-2 flex-shrink-0">
+          {currentChapter ? (
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-accent-surface text-accent border border-accent/20">
+              Genki {currentChapter.volume === 1 ? 'I' : 'II'}
+            </span>
+          ) : (
+            <span className="text-xs text-charcoal-muted font-medium">3rd Edition</span>
+          )}
+
+          <Link
+            to="/"
+            title="Return to Main Menu"
+            className="p-1.5 rounded-lg text-charcoal-muted hover:text-charcoal hover:bg-paper-muted transition-colors"
+          >
+            <Home className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    </header>
+  )
+}
