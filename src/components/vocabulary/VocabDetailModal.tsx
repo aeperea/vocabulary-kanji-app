@@ -126,7 +126,10 @@ export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
             {onToggleAutoplay && (
               <button
                 type="button"
-                onClick={onToggleAutoplay}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onToggleAutoplay()
+                }}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold shadow-soft transition-all ${
                   isAutoplayRunning
                     ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
@@ -190,7 +193,7 @@ export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
               </h2>
               <AudioPlayButton
                 text={item.reading || item.word}
-                id={`modal-vocab-${item.id}`}
+                id={`vocab-word-${item.id}`}
                 size="md"
                 variant="pill"
               />

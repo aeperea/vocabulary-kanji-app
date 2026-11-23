@@ -100,15 +100,19 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     isRunning: isAutoplayRunning,
     countdown: autoplayCountdown,
     toggle: toggleAutoplay,
+    start: startAutoplay,
   } = useAutoplaySequence({
     totalItems: filteredVocab.length,
     currentIndex: focusedIndex,
     onIndexChange: (idx) => {
       setFocusedIndex(idx)
-      itemRefs.current[idx]?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      })
+      // Only scroll into view on desktop screen sizes (avoids mobile viewport jumping behind modal)
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+        itemRefs.current[idx]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        })
+      }
     },
     getAudioText: (idx) => {
       const item = filteredVocab[idx]
@@ -116,7 +120,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     },
     getTrackId: (idx) => {
       const item = filteredVocab[idx]
-      return item ? `vocab-row-${item.id}` : `vocab-row-${idx}`
+      return item ? `vocab-word-${item.id}` : `vocab-word-${idx}`
     },
     intervalSeconds: settings.autoplayInterval,
     speechRate: settings.speechRate,
@@ -173,7 +177,10 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     if (focusedIndex > 0) {
       const prevIdx = focusedIndex - 1
       setFocusedIndex(prevIdx)
-      if (!keepModalOpen) {
+      if (isAutoplayRunning) {
+        startAutoplay(prevIdx)
+      }
+      if (!keepModalOpen && typeof window !== 'undefined' && window.innerWidth >= 1024) {
         itemRefs.current[prevIdx]?.scrollIntoView({
           behavior: 'smooth',
           block: 'nearest',
@@ -186,7 +193,10 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     if (focusedIndex < filteredVocab.length - 1) {
       const nextIdx = focusedIndex + 1
       setFocusedIndex(nextIdx)
-      if (!keepModalOpen) {
+      if (isAutoplayRunning) {
+        startAutoplay(nextIdx)
+      }
+      if (!keepModalOpen && typeof window !== 'undefined' && window.innerWidth >= 1024) {
         itemRefs.current[nextIdx]?.scrollIntoView({
           behavior: 'smooth',
           block: 'nearest',
@@ -403,7 +413,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
 
                     <AudioPlayButton
                       text={item.reading || item.word}
-                      id={`vocab-row-${item.id}`}
+                      id={`vocab-word-${item.id}`}
                       size="xs"
                       variant="subtle"
                     />
@@ -521,7 +531,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                   </div>
                   <AudioPlayButton
                     text={focusedWord.reading || focusedWord.word}
-                    id={`vocab-card-${focusedWord.id}`}
+                    id={`vocab-word-${focusedWord.id}`}
                     size="md"
                     variant="pill"
                   />

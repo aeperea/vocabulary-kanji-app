@@ -65,6 +65,7 @@ export function useAutoplaySequence({
 
       speak(text, trackId, {
         rate: speechRate,
+        force: true,
         onEnd: () => {
           if (!isRunningRef.current) return
 
@@ -88,7 +89,12 @@ export function useAutoplaySequence({
         },
         onError: () => {
           if (isRunningRef.current) {
-            stop()
+            // Wait 1s and step to next word in case of audio interruption on mobile
+            timerRef.current = setTimeout(() => {
+              if (isRunningRef.current) {
+                playStep(index + 1)
+              }
+            }, 1000)
           }
         },
       })
@@ -109,7 +115,11 @@ export function useAutoplaySequence({
 
   const start = useCallback(
     (startIndex?: number) => {
-      const startIdx = startIndex !== undefined ? startIndex : currentIndex
+      // Validate that startIndex is strictly a finite number (not an event object)
+      const startIdx =
+        typeof startIndex === 'number' && !isNaN(startIndex)
+          ? startIndex
+          : currentIndex
       isRunningRef.current = true
       setIsRunning(true)
       playStep(startIdx)
@@ -119,13 +129,17 @@ export function useAutoplaySequence({
 
   const toggle = useCallback(
     (startIndex?: number) => {
-      if (isRunning) {
+      if (isRunningRef.current) {
         stop()
       } else {
-        start(startIndex)
+        const startIdx =
+          typeof startIndex === 'number' && !isNaN(startIndex)
+            ? startIndex
+            : currentIndex
+        start(startIdx)
       }
     },
-    [isRunning, start, stop]
+    [currentIndex, start, stop]
   )
 
   // Clean up timers on unmount

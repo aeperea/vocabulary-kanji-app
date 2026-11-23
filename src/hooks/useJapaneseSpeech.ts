@@ -168,6 +168,7 @@ export function stopJapaneseSpeech() {
 
 export interface SpeechOptions {
   rate?: number
+  force?: boolean
   onEnd?: () => void
   onError?: () => void
 }
@@ -194,14 +195,21 @@ export function speakJapanese(
 
   const rate = options.rate ?? getStoredSpeechRate()
 
-  // If already playing this exact item, toggle off (stop)
-  if (activeId === trackId) {
+  // If already playing this exact item, toggle off (stop) unless force is true
+  if (activeId === trackId && !options.force) {
     stopJapaneseSpeech()
     return
   }
 
-  // Cancel any prior speech
-  window.speechSynthesis.cancel()
+  // Cancel prior speech only if speech synthesis is actively running or pending
+  if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+    window.speechSynthesis.cancel()
+  }
+
+  // Resume in case mobile Safari suspended audio
+  if (window.speechSynthesis.paused) {
+    window.speechSynthesis.resume()
+  }
 
   const cleanText = cleanJapaneseForSpeech(text)
   if (!cleanText) return
@@ -215,24 +223,47 @@ export function speakJapanese(
     utterance.voice = voice
   }
 
+  // Watchdog timer in case iOS Safari drops onend event
+  const estimatedDuration = Math.max(
+    3000,
+    Math.round((cleanText.length * 600) / (rate || 0.85)) + 1500
+  )
+  let timerCleared = false
+  const safetyTimer = setTimeout(() => {
+    if (!timerCleared && activeId === trackId) {
+      timerCleared = true
+      notifyListeners(null)
+      activeUtterance = null
+      options.onEnd?.()
+    }
+  }, estimatedDuration)
+
   utterance.onstart = () => {
     notifyListeners(trackId)
   }
 
   utterance.onend = () => {
-    if (activeId === trackId) {
-      notifyListeners(null)
+    if (!timerCleared) {
+      timerCleared = true
+      clearTimeout(safetyTimer)
+      if (activeId === trackId) {
+        notifyListeners(null)
+      }
+      activeUtterance = null
+      options.onEnd?.()
     }
-    activeUtterance = null
-    options.onEnd?.()
   }
 
   utterance.onerror = () => {
-    if (activeId === trackId) {
-      notifyListeners(null)
+    if (!timerCleared) {
+      timerCleared = true
+      clearTimeout(safetyTimer)
+      if (activeId === trackId) {
+        notifyListeners(null)
+      }
+      activeUtterance = null
+      options.onError?.()
     }
-    activeUtterance = null
-    options.onError?.()
   }
 
   // Retain utterance in module scope to prevent Safari garbage collection bug
