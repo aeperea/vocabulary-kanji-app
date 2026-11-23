@@ -169,7 +169,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Giving and receiving gifts (あげる, もらう, くれる), advice.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 16,
     vocabCount: 52,
   },
   {
@@ -193,7 +193,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Transitive/intransitive verbs, completion (てしまう), stations.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 16,
     vocabCount: 52,
   },
   {
@@ -205,7 +205,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Passive sentences, emotional speech, and social interaction.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 16,
+    kanjiCount: 15,
     vocabCount: 77,
   },
   {
@@ -217,7 +217,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Causative sentences, polite commands, and workplace interactions.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 16,
     vocabCount: 55,
   },
   {
@@ -229,7 +229,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Honorific speech (敬語), business customs, and formal requests.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 16,
     vocabCount: 51,
   },
   {
@@ -241,7 +241,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Humble speech (謙譲語), making excuses, and polite correspondence.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 15,
     vocabCount: 54,
   },
   {
@@ -253,7 +253,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Causative-passive forms, decisions, housing and architecture.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 16,
+    kanjiCount: 15,
     vocabCount: 55,
   },
   {
@@ -265,7 +265,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Directive speech, despite (のに), school life and traditions.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 16,
     vocabCount: 56,
   },
   {
@@ -277,7 +277,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Looking back on studies, future plans, farewell ceremonies.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 16,
+    kanjiCount: 15,
     vocabCount: 47,
   },
 ]
