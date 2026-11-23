@@ -12,7 +12,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: false,
     isPopulated: true,
     kanjiCount: 0,
-    vocabCount: 45,
+    vocabCount: 66,
   },
   {
     id: 2,
@@ -24,7 +24,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: false,
     isPopulated: true,
     kanjiCount: 0,
-    vocabCount: 52,
+    vocabCount: 57,
   },
   {
     id: 3,
@@ -36,7 +36,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 15,
-    vocabCount: 50,
+    vocabCount: 56,
   },
   {
     id: 4,
@@ -48,7 +48,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 52,
+    vocabCount: 62,
   },
   {
     id: 5,
@@ -60,7 +60,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 54,
+    vocabCount: 52,
   },
   {
     id: 6,
@@ -72,7 +72,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 15,
-    vocabCount: 48,
+    vocabCount: 47,
   },
   {
     id: 7,
@@ -84,7 +84,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 51,
+    vocabCount: 74,
   },
   {
     id: 8,
@@ -96,7 +96,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 38,
+    vocabCount: 76,
   },
   {
     id: 9,
@@ -108,7 +108,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 47,
+    vocabCount: 86,
   },
   {
     id: 10,
@@ -120,7 +120,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 42,
+    vocabCount: 93,
   },
   {
     id: 11,
@@ -132,7 +132,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 37,
+    vocabCount: 97,
   },
   {
     id: 12,
@@ -144,7 +144,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 13,
-    vocabCount: 44,
+    vocabCount: 89,
   },
 
   // --- GENKI II (Chapters 13 - 23) ---

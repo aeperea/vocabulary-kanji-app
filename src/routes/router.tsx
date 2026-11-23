@@ -44,7 +44,7 @@ const RootLayout: React.FC = () => {
       <footer className="border-t border-paper-border py-6 px-4 bg-paper-card text-center text-xs text-charcoal-muted">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>
-            Genki (3rd Edition) Kanji &amp; Vocabulary Companion &bull; Built with React &amp; Tailwind CSS
+            Genki (3rd Edition) Kanji &amp; Vocabulary Companion
           </p>
           <div className="flex items-center gap-4">
             <Link to="/" className="hover:text-charcoal transition-colors">

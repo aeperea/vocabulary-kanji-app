@@ -6,8 +6,15 @@ import {
   Search,
   X,
   Volume2,
+  Sparkles,
 } from 'lucide-react'
-import { VocabularyItem, VocabCategory, VOCAB_CATEGORY_LABELS } from '../../types'
+import {
+  VocabularyItem,
+  VocabCategory,
+  VocabSectionType,
+  VOCAB_CATEGORY_LABELS,
+  VOCAB_SECTION_LABELS,
+} from '../../types'
 import { JapaneseText } from '../JapaneseText'
 
 interface VocabularyListProps {
@@ -20,20 +27,35 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
   chapterNumber,
 }) => {
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedSection, setSelectedSection] = useState<string>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [focusedIndex, setFocusedIndex] = useState<number>(0)
   const itemRefs = useRef<(HTMLDivElement | null)[]>([])
 
-  // Available categories in this chapter's vocab
+  // Available sections in this chapter's vocab
+  const availableSections = useMemo(() => {
+    const sections = new Set<VocabSectionType>()
+    vocabulary.forEach((v) => {
+      if (v.sectionType) sections.add(v.sectionType)
+    })
+    return Array.from(sections)
+  }, [vocabulary])
+
+  // Available categories in current section filter
   const availableCategories = useMemo(() => {
     const categories = new Set<VocabCategory>()
-    vocabulary.forEach((v) => categories.add(v.category))
+    vocabulary
+      .filter((v) => selectedSection === 'all' || (v.sectionType || 'main') === selectedSection)
+      .forEach((v) => categories.add(v.category))
     return Array.from(categories)
-  }, [vocabulary])
+  }, [vocabulary, selectedSection])
 
   // Filtered vocabulary
   const filteredVocab = useMemo(() => {
     return vocabulary.filter((item) => {
+      const matchesSection =
+        selectedSection === 'all' || (item.sectionType || 'main') === selectedSection
+
       const matchesCategory =
         selectedCategory === 'all' || item.category === selectedCategory
 
@@ -42,11 +64,19 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
         !query ||
         item.word.toLowerCase().includes(query) ||
         item.reading.toLowerCase().includes(query) ||
-        item.meaning.toLowerCase().includes(query)
+        item.meaning.toLowerCase().includes(query) ||
+        (item.subCategory && item.subCategory.toLowerCase().includes(query))
 
-      return matchesCategory && matchesSearch
+      return matchesSection && matchesCategory && matchesSearch
     })
-  }, [vocabulary, selectedCategory, searchQuery])
+  }, [vocabulary, selectedSection, selectedCategory, searchQuery])
+
+  // Reset category if not available in current section
+  useEffect(() => {
+    if (selectedCategory !== 'all' && !availableCategories.includes(selectedCategory as VocabCategory)) {
+      setSelectedCategory('all')
+    }
+  }, [availableCategories, selectedCategory])
 
   // Keep focusedIndex in valid bounds
   useEffect(() => {
@@ -131,6 +161,47 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
         </div>
       </div>
 
+      {/* Section Tabs (Main, Additional, Useful Expressions, Culture Notes) */}
+      {availableSections.length > 1 && (
+        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            onClick={() => setSelectedSection('all')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              selectedSection === 'all'
+                ? 'bg-charcoal text-paper shadow-soft'
+                : 'bg-paper-card border border-paper-border text-charcoal-light hover:bg-paper-muted'
+            }`}
+          >
+            All Sections ({vocabulary.length})
+          </button>
+          {availableSections.map((sec) => {
+            const secInfo = VOCAB_SECTION_LABELS[sec]
+            const count = vocabulary.filter((v) => (v.sectionType || 'main') === sec).length
+            const isSelected = selectedSection === sec
+            return (
+              <button
+                key={sec}
+                onClick={() => setSelectedSection(sec)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  isSelected
+                    ? `${secInfo?.color || 'bg-accent text-white'} shadow-soft`
+                    : 'bg-paper-card border border-paper-border text-charcoal-light hover:bg-paper-muted'
+                }`}
+              >
+                <span>{secInfo?.label || sec}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-paper-muted text-charcoal-muted'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {/* Search & Category Filter */}
       <div className="space-y-3 mb-6">
         {/* Search input */}
@@ -140,7 +211,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search in English, Kanji, or Kana (e.g. friend, ともだち, 先生)..."
+            placeholder="Search in English, Kanji, Kana, or subcategory (e.g. friend, 映画, School)..."
             className="w-full pl-10 pr-9 py-2.5 bg-paper-card border border-paper-border rounded-xl text-sm placeholder:text-charcoal-muted/70 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all"
           />
           {searchQuery && (
@@ -163,12 +234,18 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                 : 'bg-paper-card border border-paper-border text-charcoal-light hover:bg-paper-muted'
             }`}
           >
-            All Words ({vocabulary.length})
+            All Types ({
+              vocabulary.filter((v) => selectedSection === 'all' || (v.sectionType || 'main') === selectedSection).length
+            })
           </button>
 
           {availableCategories.map((cat) => {
             const info = VOCAB_CATEGORY_LABELS[cat]
-            const count = vocabulary.filter((v) => v.category === cat).length
+            const count = vocabulary.filter(
+              (v) =>
+                (selectedSection === 'all' || (v.sectionType || 'main') === selectedSection) &&
+                v.category === cat
+            ).length
             return (
               <button
                 key={cat}
@@ -196,6 +273,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
               <button
                 onClick={() => {
                   setSearchQuery('')
+                  setSelectedSection('all')
                   setSelectedCategory('all')
                 }}
                 className="mt-3 text-xs font-semibold text-accent hover:underline"
@@ -207,6 +285,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
             filteredVocab.map((item, index) => {
               const isSelected = index === focusedIndex
               const catInfo = VOCAB_CATEGORY_LABELS[item.category]
+              const secInfo = item.sectionType ? VOCAB_SECTION_LABELS[item.sectionType] : null
 
               return (
                 <div
@@ -231,34 +310,60 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                       {index + 1}
                     </span>
 
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2.5 truncate">
-                      {/* Kanji / Written Form with JapaneseText */}
-                      <span className="text-base sm:text-lg font-medium text-charcoal font-japanese leading-snug">
-                        <JapaneseText text={item.word} />
-                      </span>
-
-                      {/* Pure Kana Reading */}
-                      {item.reading !== item.word && (
-                        <span className="text-xs text-charcoal-muted font-japanese truncate">
-                          {item.reading}
+                    <div className="flex flex-col min-w-0">
+                      <div className="flex items-baseline gap-2 truncate">
+                        {/* Kanji / Written Form with JapaneseText */}
+                        <span className="text-base sm:text-lg font-medium text-charcoal font-japanese leading-snug">
+                          <JapaneseText text={item.word} />
                         </span>
-                      )}
+
+                        {/* Pure Kana Reading */}
+                        {item.reading !== item.word && (
+                          <span className="text-xs text-charcoal-muted font-japanese truncate">
+                            {item.reading}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Subcategory & Badges */}
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {item.subCategory && (
+                          <span className="text-[10px] text-charcoal-muted">
+                            {item.subCategory}
+                          </span>
+                        )}
+                        {item.dialogueWord && (
+                          <span
+                            className="text-[9px] font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200"
+                            title="Word appears in the chapter dialogue"
+                          >
+                            * Dialogue
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Right: Meaning & Category */}
+                  {/* Right: Meaning & Badges */}
                   <div className="flex items-center gap-2 flex-shrink-0 text-right">
-                    <span className="text-xs sm:text-sm font-medium text-charcoal-light">
+                    <span className="text-xs sm:text-sm font-medium text-charcoal-light max-w-[180px] sm:max-w-[260px] truncate">
                       {item.meaning}
                     </span>
 
-                    {catInfo && (
-                      <span
-                        className={`hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full border ${catInfo.color}`}
-                      >
-                        {catInfo.shortLabel}
-                      </span>
-                    )}
+                    <div className="hidden sm:flex items-center gap-1">
+                      {secInfo && item.sectionType !== 'main' && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800">
+                          {secInfo.badge}
+                        </span>
+                      )}
+                      {catInfo && (
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full border ${catInfo.color}`}
+                        >
+                          {catInfo.shortLabel}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               )
@@ -277,13 +382,35 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                   <span>Word {focusedIndex + 1} of {filteredVocab.length}</span>
                 </span>
 
-                {VOCAB_CATEGORY_LABELS[focusedWord.category] && (
-                  <span
-                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
-                      VOCAB_CATEGORY_LABELS[focusedWord.category].color
-                    }`}
-                  >
-                    {VOCAB_CATEGORY_LABELS[focusedWord.category].label}
+                <div className="flex items-center gap-1.5">
+                  {focusedWord.sectionType && focusedWord.sectionType !== 'main' && (
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                      {VOCAB_SECTION_LABELS[focusedWord.sectionType]?.label}
+                    </span>
+                  )}
+                  {VOCAB_CATEGORY_LABELS[focusedWord.category] && (
+                    <span
+                      className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                        VOCAB_CATEGORY_LABELS[focusedWord.category].color
+                      }`}
+                    >
+                      {VOCAB_CATEGORY_LABELS[focusedWord.category].label}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* SubCategory & Dialogue indicator */}
+              <div className="flex items-center justify-center gap-2 mb-3">
+                {focusedWord.subCategory && (
+                  <span className="text-xs px-2.5 py-1 rounded-lg bg-paper-muted text-charcoal-light font-medium">
+                    {focusedWord.subCategory}
+                  </span>
+                )}
+                {focusedWord.dialogueWord && (
+                  <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-600" />
+                    <span>Dialogue Word (*)</span>
                   </span>
                 )}
               </div>

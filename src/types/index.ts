@@ -11,10 +11,26 @@ export type VocabCategory =
   | 'phrase'
   | 'other'
 
+export type VocabSectionType =
+  | 'main'
+  | 'additional'
+  | 'useful-expressions'
+  | 'culture-notes'
+
 export interface VocabCategoryInfo {
   label: string
   shortLabel: string
   color: string
+}
+
+export const VOCAB_SECTION_LABELS: Record<
+  VocabSectionType,
+  { label: string; badge: string; color: string }
+> = {
+  main: { label: 'Main Vocabulary', badge: 'Main', color: 'bg-stone-700 text-white' },
+  additional: { label: 'Additional Vocabulary', badge: 'Additional', color: 'bg-emerald-700 text-white' },
+  'useful-expressions': { label: 'Useful Expressions', badge: 'Expressions', color: 'bg-amber-700 text-white' },
+  'culture-notes': { label: 'Culture Notes', badge: 'Culture', color: 'bg-purple-700 text-white' },
 }
 
 export const VOCAB_CATEGORY_LABELS: Record<VocabCategory, VocabCategoryInfo> = {
@@ -56,6 +72,9 @@ export interface VocabularyItem {
   reading: string // Pure Kana reading
   meaning: string
   category: VocabCategory
+  sectionType?: VocabSectionType
+  subCategory?: string
+  dialogueWord?: boolean
   notes?: string
 }
 
