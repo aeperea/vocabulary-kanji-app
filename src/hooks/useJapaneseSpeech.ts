@@ -1,0 +1,220 @@
+import { useState, useEffect, useCallback } from 'react'
+
+/**
+ * Cleans Japanese vocabulary readings / kanji compounds for clean TTS synthesis:
+ * - Replaces slashes with slight pauses (Japanese comma 、)
+ * - Removes tildes (～, 〜) so TTS doesn't read them as "kara" or "nyoro"
+ * - Removes grammatical particles in parentheses like （～を） or （～に）
+ * - Removes asterisks, bullets, and stray brackets
+ */
+export function cleanJapaneseForSpeech(raw: string): string {
+  if (!raw) return ''
+
+  return raw
+    // Turn slashes into a short pause / comma (e.g., "まいねん / まいとし")
+    .replace(/[/／]/g, '、')
+    // Remove grammatical parenthetical notes e.g., （～を）, （～に）, （～が）, (to ...)
+    .replace(/（[～〜\s]*[をにはがでともへ]*\s*）/g, '')
+    .replace(/\([～〜\s]*[をにはがでともへ]*\s*\)/g, '')
+    // Strip parenthetical brackets but keep contents for word variants e.g. あんぜん（な） -> あんぜんな
+    .replace(/[（）\(\)]/g, '')
+    // Remove tildes and hyphens
+    .replace(/[～〜~-]/g, '')
+    // Remove dialogue asterisks, bullets, dots
+    .replace(/[\*・\.]/g, '')
+    .trim()
+}
+
+// Module-level state & listener store so all audio buttons stay in sync
+let activeId: string | null = null
+let activeUtterance: SpeechSynthesisUtterance | null = null
+const stateListeners = new Set<(id: string | null) => void>()
+
+function notifyListeners(id: string | null) {
+  activeId = id
+  stateListeners.forEach((listener) => listener(id))
+}
+
+// Voice cache
+let cachedVoices: SpeechSynthesisVoice[] = []
+
+function loadVoices(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return []
+  }
+  if (cachedVoices.length === 0) {
+    cachedVoices = window.speechSynthesis.getVoices()
+  }
+  return cachedVoices
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  loadVoices()
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedVoices = window.speechSynthesis.getVoices()
+  }
+}
+
+/**
+ * Finds the highest quality Japanese voice available on the device
+ */
+export function getBestJapaneseVoice(): SpeechSynthesisVoice | null {
+  const voices = loadVoices()
+  if (!voices || voices.length === 0) return null
+
+  const jaVoices = voices.filter(
+    (v) => v.lang === 'ja-JP' || v.lang.toLowerCase().startsWith('ja')
+  )
+  if (jaVoices.length === 0) return null
+
+  // Priority 1: High quality iOS / macOS Japanese voices (Kyoko / Otoya)
+  const kyoko = jaVoices.find(
+    (v) => v.name.includes('Kyoko') || v.name.includes('京子')
+  )
+  if (kyoko) return kyoko
+
+  const otoya = jaVoices.find(
+    (v) => v.name.includes('Otoya') || v.name.includes('音也')
+  )
+  if (otoya) return otoya
+
+  // Priority 2: Google Japanese (Android / Chrome)
+  const google = jaVoices.find(
+    (v) =>
+      v.name.toLowerCase().includes('google') || v.name.includes('日本語')
+  )
+  if (google) return google
+
+  // Priority 3: Enhanced / Siri / Premium voices
+  const enhanced = jaVoices.find(
+    (v) =>
+      v.name.includes('Siri') ||
+      v.name.includes('Enhanced') ||
+      v.name.includes('Premium')
+  )
+  if (enhanced) return enhanced
+
+  // Priority 4: System default Japanese voice
+  const defaultJa = jaVoices.find((v) => v.default)
+  if (defaultJa) return defaultJa
+
+  return jaVoices[0]
+}
+
+/**
+ * Cancels any currently playing Japanese speech
+ */
+export function stopJapaneseSpeech() {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel()
+    if (activeUtterance) {
+      activeUtterance = null
+    }
+    notifyListeners(null)
+  }
+}
+
+/**
+ * Standalone speech function callable outside React components
+ */
+export function speakJapanese(
+  text: string,
+  id?: string,
+  rate = 0.85
+): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return
+  }
+
+  const trackId = id || text
+
+  // If already playing this exact item, toggle off (stop)
+  if (activeId === trackId) {
+    stopJapaneseSpeech()
+    return
+  }
+
+  // Cancel any prior speech
+  window.speechSynthesis.cancel()
+
+  const cleanText = cleanJapaneseForSpeech(text)
+  if (!cleanText) return
+
+  const utterance = new SpeechSynthesisUtterance(cleanText)
+  utterance.lang = 'ja-JP'
+  utterance.rate = rate // Learner-friendly speed
+
+  const voice = getBestJapaneseVoice()
+  if (voice) {
+    utterance.voice = voice
+  }
+
+  utterance.onstart = () => {
+    notifyListeners(trackId)
+  }
+
+  utterance.onend = () => {
+    if (activeId === trackId) {
+      notifyListeners(null)
+    }
+    activeUtterance = null
+  }
+
+  utterance.onerror = () => {
+    // 'canceled' or 'interrupted' errors happen normally when stopping or switching words
+    if (activeId === trackId) {
+      notifyListeners(null)
+    }
+    activeUtterance = null
+  }
+
+  // Retain utterance in module scope to prevent Safari garbage collection bug
+  activeUtterance = utterance
+  window.speechSynthesis.speak(utterance)
+}
+
+/**
+ * React hook for Japanese speech synthesis
+ */
+export function useJapaneseSpeech() {
+  const [currentId, setCurrentId] = useState<string | null>(activeId)
+  const isSupported =
+    typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  useEffect(() => {
+    const handleStateChange = (newId: string | null) => {
+      setCurrentId(newId)
+    }
+    stateListeners.add(handleStateChange)
+    return () => {
+      stateListeners.delete(handleStateChange)
+    }
+  }, [])
+
+  const speak = useCallback(
+    (text: string, id?: string, rate?: number) => {
+      speakJapanese(text, id, rate)
+    },
+    []
+  )
+
+  const stop = useCallback(() => {
+    stopJapaneseSpeech()
+  }, [])
+
+  const isSpeaking = useCallback(
+    (id?: string) => {
+      if (!id) return currentId !== null
+      return currentId === id
+    },
+    [currentId]
+  )
+
+  return {
+    speak,
+    stop,
+    isSpeaking,
+    currentId,
+    isSupported,
+  }
+}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { KanjiItem } from '../../types'
 import { JapaneseText } from '../JapaneseText'
+import { AudioPlayButton } from '../AudioPlayButton'
 
 interface KanjiSequenceStudyProps {
   kanjiList: KanjiItem[]
@@ -183,9 +184,17 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                 <span className="text-[10px] uppercase font-bold text-accent tracking-wider block">
                   On'yomi
                 </span>
-                <span className="font-japanese text-charcoal font-medium text-base">
-                  {currentKanji.onyomi.join('・')}
-                </span>
+                <div className="flex items-center justify-center gap-1">
+                  <span className="font-japanese text-charcoal font-medium text-base">
+                    {currentKanji.onyomi.join('・')}
+                  </span>
+                  <AudioPlayButton
+                    text={currentKanji.onyomi.join('、')}
+                    id={`kanji-seq-on-${currentKanji.id}`}
+                    size="xs"
+                    variant="ghost"
+                  />
+                </div>
               </div>
             )}
             {currentKanji.kunyomi.length > 0 && (
@@ -193,9 +202,17 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                 <span className="text-[10px] uppercase font-bold text-teal-700 tracking-wider block">
                   Kun'yomi
                 </span>
-                <span className="font-japanese text-charcoal font-medium text-base">
-                  {currentKanji.kunyomi.join('・')}
-                </span>
+                <div className="flex items-center justify-center gap-1">
+                  <span className="font-japanese text-charcoal font-medium text-base">
+                    {currentKanji.kunyomi.join('・')}
+                  </span>
+                  <AudioPlayButton
+                    text={currentKanji.kunyomi.join('、')}
+                    id={`kanji-seq-kun-${currentKanji.id}`}
+                    size="xs"
+                    variant="ghost"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -229,15 +246,23 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                   key={i}
                   className="p-3 bg-paper-card border border-paper-border rounded-xl flex items-center justify-between gap-3 shadow-soft"
                 >
-                  <div>
-                    <div className="text-base font-semibold text-charcoal font-japanese">
-                      <JapaneseText text={ex.word} />
-                    </div>
-                    <div className="text-xs text-charcoal-muted font-japanese">
-                      {ex.reading}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <AudioPlayButton
+                      text={ex.reading || ex.word}
+                      id={`kanji-seq-ex-${currentKanji.id}-${i}`}
+                      size="xs"
+                      variant="soft"
+                    />
+                    <div>
+                      <div className="text-base font-semibold text-charcoal font-japanese">
+                        <JapaneseText text={ex.word} />
+                      </div>
+                      <div className="text-xs text-charcoal-muted font-japanese">
+                        {ex.reading}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-xs sm:text-sm font-medium text-charcoal-light text-right">
+                  <div className="text-xs sm:text-sm font-medium text-charcoal-light text-right flex-shrink-0">
                     {ex.meaning}
                   </div>
                 </div>

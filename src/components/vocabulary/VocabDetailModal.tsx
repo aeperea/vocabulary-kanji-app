@@ -6,6 +6,7 @@ import {
   VOCAB_SECTION_LABELS,
 } from '../../types'
 import { JapaneseText } from '../JapaneseText'
+import { AudioPlayButton } from '../AudioPlayButton'
 
 interface VocabDetailModalProps {
   item: VocabularyItem | null
@@ -150,9 +151,17 @@ export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
 
           {/* Main Japanese Word Form */}
           <div className="py-3">
-            <h2 className="text-4xl sm:text-5xl font-bold text-charcoal font-japanese leading-tight tracking-wide mb-3">
-              <JapaneseText text={item.word} />
-            </h2>
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <h2 className="text-4xl sm:text-5xl font-bold text-charcoal font-japanese leading-tight tracking-wide">
+                <JapaneseText text={item.word} />
+              </h2>
+              <AudioPlayButton
+                text={item.reading || item.word}
+                id={`modal-vocab-${item.id}`}
+                size="md"
+                variant="pill"
+              />
+            </div>
 
             {/* Pure Kana Reading */}
             <div className="py-1.5 px-4 rounded-xl bg-paper-muted inline-block border border-paper-border/60">

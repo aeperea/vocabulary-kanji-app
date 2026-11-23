@@ -16,6 +16,7 @@ import {
   VOCAB_SECTION_LABELS,
 } from '../../types'
 import { JapaneseText } from '../JapaneseText'
+import { AudioPlayButton } from '../AudioPlayButton'
 import { VocabDetailModal } from './VocabDetailModal'
 
 interface VocabularyListProps {
@@ -323,14 +324,21 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                   }`}
                 >
                   {/* Left: Index & Japanese word */}
-                  <div className="flex items-center gap-3 min-w-0 pr-3">
+                  <div className="flex items-center gap-2.5 min-w-0 pr-3">
                     <span
-                      className={`text-[11px] font-mono w-6 text-right flex-shrink-0 ${
+                      className={`text-[11px] font-mono w-5 text-right flex-shrink-0 ${
                         isSelected ? 'text-accent font-bold' : 'text-charcoal-muted'
                       }`}
                     >
                       {index + 1}
                     </span>
+
+                    <AudioPlayButton
+                      text={item.reading || item.word}
+                      id={`vocab-row-${item.id}`}
+                      size="xs"
+                      variant="subtle"
+                    />
 
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-2 truncate">
@@ -439,8 +447,16 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
 
               {/* Main Kanji / Written Form */}
               <div className="text-center py-2">
-                <div className="text-3xl sm:text-4xl font-bold text-charcoal font-japanese leading-tight mb-2">
-                  <JapaneseText text={focusedWord.word} />
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <div className="text-3xl sm:text-4xl font-bold text-charcoal font-japanese leading-tight">
+                    <JapaneseText text={focusedWord.word} />
+                  </div>
+                  <AudioPlayButton
+                    text={focusedWord.reading || focusedWord.word}
+                    id={`vocab-card-${focusedWord.id}`}
+                    size="md"
+                    variant="pill"
+                  />
                 </div>
 
                 {/* Pure Kana Reading */}

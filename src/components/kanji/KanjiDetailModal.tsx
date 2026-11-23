@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, X } from 'lucide-react'
 import { KanjiItem } from '../../types'
 import { JapaneseText } from '../JapaneseText'
+import { AudioPlayButton } from '../AudioPlayButton'
 
 interface KanjiDetailModalProps {
   kanji: KanjiItem | null
@@ -109,9 +110,19 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
               <span className="text-[10px] uppercase font-bold text-accent tracking-wider block mb-1">
                 On'yomi (音読み)
               </span>
-              <p className="font-japanese text-base font-medium text-charcoal">
-                {kanji.onyomi.length > 0 ? kanji.onyomi.join('・') : '—'}
-              </p>
+              <div className="flex items-center justify-center gap-1.5">
+                <p className="font-japanese text-base font-medium text-charcoal">
+                  {kanji.onyomi.length > 0 ? kanji.onyomi.join('・') : '—'}
+                </p>
+                {kanji.onyomi.length > 0 && (
+                  <AudioPlayButton
+                    text={kanji.onyomi.join('、')}
+                    id={`kanji-modal-on-${kanji.id}`}
+                    size="xs"
+                    variant="ghost"
+                  />
+                )}
+              </div>
             </div>
 
             {/* Kunyomi */}
@@ -119,9 +130,19 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
               <span className="text-[10px] uppercase font-bold text-teal-700 tracking-wider block mb-1">
                 Kun'yomi (訓読み)
               </span>
-              <p className="font-japanese text-base font-medium text-charcoal">
-                {kanji.kunyomi.length > 0 ? kanji.kunyomi.join('・') : '—'}
-              </p>
+              <div className="flex items-center justify-center gap-1.5">
+                <p className="font-japanese text-base font-medium text-charcoal">
+                  {kanji.kunyomi.length > 0 ? kanji.kunyomi.join('・') : '—'}
+                </p>
+                {kanji.kunyomi.length > 0 && (
+                  <AudioPlayButton
+                    text={kanji.kunyomi.join('、')}
+                    id={`kanji-modal-kun-${kanji.id}`}
+                    size="xs"
+                    variant="ghost"
+                  />
+                )}
+              </div>
             </div>
           </div>
 
@@ -157,15 +178,23 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                     key={i}
                     className="p-3 rounded-xl bg-paper border border-paper-border flex items-center justify-between gap-4"
                   >
-                    <div className="flex flex-col">
-                      <span className="text-lg font-medium text-charcoal font-japanese">
-                        <JapaneseText text={example.word} />
-                      </span>
-                      <span className="text-xs text-charcoal-muted font-japanese">
-                        {example.reading}
-                      </span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <AudioPlayButton
+                        text={example.reading || example.word}
+                        id={`kanji-modal-ex-${kanji.id}-${i}`}
+                        size="xs"
+                        variant="soft"
+                      />
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-lg font-medium text-charcoal font-japanese">
+                          <JapaneseText text={example.word} />
+                        </span>
+                        <span className="text-xs text-charcoal-muted font-japanese">
+                          {example.reading}
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-sm font-medium text-charcoal-light text-right">
+                    <span className="text-sm font-medium text-charcoal-light text-right flex-shrink-0">
                       {example.meaning}
                     </span>
                   </div>
