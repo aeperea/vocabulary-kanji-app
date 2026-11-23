@@ -120,7 +120,7 @@ export function stopJapaneseSpeech() {
 export function speakJapanese(
   text: string,
   id?: string,
-  rate = 0.85
+  rate = 0.75
 ): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return
