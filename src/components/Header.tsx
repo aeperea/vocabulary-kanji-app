@@ -1,7 +1,8 @@
 import React from 'react'
 import { Link } from '@tanstack/react-router'
-import { BookOpen, ChevronRight, Home } from 'lucide-react'
+import { BookOpen, ChevronRight, Home, Settings as SettingsIcon } from 'lucide-react'
 import { Chapter } from '../types'
+import { useSettings } from '../context/SettingsContext'
 
 interface HeaderProps {
   currentChapter?: Chapter
@@ -9,6 +10,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ currentChapter, activeSection }) => {
+  const { openSettings } = useSettings()
+
   return (
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-paper-border px-4 py-3 transition-colors">
       <div className="max-w-5xl mx-auto flex items-center justify-between">
@@ -56,6 +59,16 @@ export const Header: React.FC<HeaderProps> = ({ currentChapter, activeSection })
           ) : (
             <span className="text-xs text-charcoal-muted font-medium">3rd Edition</span>
           )}
+
+          <button
+            type="button"
+            onClick={openSettings}
+            title="Open Audio & Study Settings"
+            className="p-1.5 rounded-lg text-charcoal-muted hover:text-accent hover:bg-paper-muted transition-colors"
+            aria-label="Settings"
+          >
+            <SettingsIcon className="w-4 h-4" />
+          </button>
 
           <Link
             to="/"

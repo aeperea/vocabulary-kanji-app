@@ -16,7 +16,7 @@ interface AudioPlayButtonProps {
 export const AudioPlayButton: React.FC<AudioPlayButtonProps> = ({
   text,
   id,
-  rate = 0.85,
+  rate,
   size = 'sm',
   variant = 'soft',
   label,

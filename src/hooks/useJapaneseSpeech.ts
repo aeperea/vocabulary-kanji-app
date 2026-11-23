@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getStoredSpeechRate } from '../context/SettingsContext'
+import { KanjiItem } from '../types'
 
 /**
  * Cleans Japanese vocabulary readings / kanji compounds for clean TTS synthesis:
@@ -23,6 +25,56 @@ export function cleanJapaneseForSpeech(raw: string): string {
     // Remove dialogue asterisks, bullets, dots
     .replace(/[\*・\.]/g, '')
     .trim()
+}
+
+/**
+ * Returns the kanji readings in optimal learning order (most popular / primary taught reading first),
+ * separated by natural pauses for speech synthesis.
+ *
+ * Heuristic:
+ * - If the chapter's first example compound uses a Kun'yomi reading,
+ *   Kun'yomi readings are placed first, followed by On'yomi.
+ * - Otherwise, On'yomi readings are placed first, followed by Kun'yomi.
+ */
+export function getKanjiSpeechReadings(kanji: KanjiItem): {
+  orderedReadings: string[]
+  speechText: string
+  primaryType: 'kun' | 'on'
+} {
+  const kun = kanji.kunyomi || []
+  const on = kanji.onyomi || []
+
+  if (kun.length === 0) {
+    return {
+      orderedReadings: on,
+      speechText: on.join('、'),
+      primaryType: 'on',
+    }
+  }
+  if (on.length === 0) {
+    return {
+      orderedReadings: kun,
+      speechText: kun.join('、'),
+      primaryType: 'kun',
+    }
+  }
+
+  // Check whether the first example compound uses Kun'yomi or On'yomi
+  const firstEx = kanji.examples[0]
+  let preferKun = false
+  if (firstEx) {
+    preferKun = kun.some((k) => {
+      const cleanK = k.replace(/[\.・\s]/g, '')
+      return firstEx.reading.includes(cleanK)
+    })
+  }
+
+  const ordered = preferKun ? [...kun, ...on] : [...on, ...kun]
+  return {
+    orderedReadings: ordered,
+    speechText: ordered.join('、'),
+    primaryType: preferKun ? 'kun' : 'on',
+  }
 }
 
 // Module-level state & listener store so all audio buttons stay in sync
@@ -114,19 +166,33 @@ export function stopJapaneseSpeech() {
   }
 }
 
+export interface SpeechOptions {
+  rate?: number
+  onEnd?: () => void
+  onError?: () => void
+}
+
 /**
  * Standalone speech function callable outside React components
  */
 export function speakJapanese(
   text: string,
   id?: string,
-  rate = 0.75
+  optionsOrRate?: SpeechOptions | number
 ): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return
   }
 
   const trackId = id || text
+
+  // Options normalization
+  const options: SpeechOptions =
+    typeof optionsOrRate === 'number'
+      ? { rate: optionsOrRate }
+      : optionsOrRate || {}
+
+  const rate = options.rate ?? getStoredSpeechRate()
 
   // If already playing this exact item, toggle off (stop)
   if (activeId === trackId) {
@@ -142,7 +208,7 @@ export function speakJapanese(
 
   const utterance = new SpeechSynthesisUtterance(cleanText)
   utterance.lang = 'ja-JP'
-  utterance.rate = rate // Learner-friendly speed
+  utterance.rate = rate
 
   const voice = getBestJapaneseVoice()
   if (voice) {
@@ -158,14 +224,15 @@ export function speakJapanese(
       notifyListeners(null)
     }
     activeUtterance = null
+    options.onEnd?.()
   }
 
   utterance.onerror = () => {
-    // 'canceled' or 'interrupted' errors happen normally when stopping or switching words
     if (activeId === trackId) {
       notifyListeners(null)
     }
     activeUtterance = null
+    options.onError?.()
   }
 
   // Retain utterance in module scope to prevent Safari garbage collection bug
@@ -192,8 +259,12 @@ export function useJapaneseSpeech() {
   }, [])
 
   const speak = useCallback(
-    (text: string, id?: string, rate?: number) => {
-      speakJapanese(text, id, rate)
+    (
+      text: string,
+      id?: string,
+      optionsOrRate?: SpeechOptions | number
+    ) => {
+      speakJapanese(text, id, optionsOrRate)
     },
     []
   )

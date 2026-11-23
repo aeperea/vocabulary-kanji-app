@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, X, Play, Pause } from 'lucide-react'
 import { KanjiItem } from '../../types'
 import { JapaneseText } from '../JapaneseText'
 import { AudioPlayButton } from '../AudioPlayButton'
+import { getKanjiSpeechReadings } from '../../hooks/useJapaneseSpeech'
+import { useSettings } from '../../context/SettingsContext'
+import { useAutoplaySequence } from '../../hooks/useAutoplaySequence'
 
 interface KanjiDetailModalProps {
   kanji: KanjiItem | null
@@ -18,11 +21,43 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
   onSelectKanji,
 }) => {
   const [isRevealed, setIsRevealed] = useState(false)
+  const [activeExampleIndex, setActiveExampleIndex] = useState<number | null>(null)
+  const { settings } = useSettings()
 
-  // Reset revealed state when active kanji changes
+  const {
+    isRunning: isAutoplayRunning,
+    countdown: exampleCountdown,
+    toggle: toggleExampleAutoplay,
+    stop: stopExampleAutoplay,
+    start: startExampleAutoplay,
+  } = useAutoplaySequence({
+    totalItems: kanji?.examples.length || 0,
+    currentIndex: activeExampleIndex ?? 0,
+    onIndexChange: (idx) => {
+      setActiveExampleIndex(idx)
+    },
+    getAudioText: (idx) => {
+      const ex = kanji?.examples[idx]
+      return ex ? ex.reading || ex.word : ''
+    },
+    getTrackId: (idx) => {
+      return `kanji-modal-ex-${kanji?.id}-${idx}`
+    },
+    intervalSeconds: settings.autoplayInterval,
+    speechRate: settings.speechRate,
+    onFinish: () => {
+      setActiveExampleIndex(null)
+    },
+  })
+
+  // Reset state when active kanji changes
   useEffect(() => {
     setIsRevealed(false)
-  }, [kanji?.id])
+    setActiveExampleIndex(null)
+    stopExampleAutoplay()
+  }, [kanji?.id, stopExampleAutoplay])
+
+  const kanjiReadingsInfo = kanji ? getKanjiSpeechReadings(kanji) : null
 
   const currentIndex = kanji ? allKanji.findIndex((k) => k.id === kanji.id) : -1
   const prevKanji = currentIndex > 0 ? allKanji[currentIndex - 1] : null
@@ -98,9 +133,30 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                 {kanji.character}
               </span>
             </div>
-            <h2 className="mt-4 text-xl sm:text-2xl font-bold text-charcoal">
-              {kanji.meanings.join(', ')}
-            </h2>
+
+            <div className="mt-4 flex items-center justify-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-charcoal">
+                {kanji.meanings.join(', ')}
+              </h2>
+              {kanjiReadingsInfo && (
+                <AudioPlayButton
+                  text={kanjiReadingsInfo.speechText}
+                  id={`kanji-glyph-${kanji.id}`}
+                  size="md"
+                  variant="pill"
+                  label={`Read all kanji readings: ${kanjiReadingsInfo.orderedReadings.join('、')}`}
+                />
+              )}
+            </div>
+
+            {kanjiReadingsInfo && (
+              <p className="text-[11px] text-charcoal-muted mt-1">
+                Readings:{' '}
+                <span className="font-japanese font-medium text-charcoal">
+                  {kanjiReadingsInfo.orderedReadings.join('・')}
+                </span>
+              </p>
+            )}
           </div>
 
           {/* Readings Section */}
@@ -156,49 +212,112 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 text-xs font-medium text-accent">
-                {isRevealed ? (
-                  <>
-                    <EyeOff className="w-3.5 h-3.5" />
-                    <span>Hide</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Tap card to reveal</span>
-                  </>
+              <div className="flex items-center gap-2">
+                {kanji.examples.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setIsRevealed(true)
+                      toggleExampleAutoplay()
+                    }}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold shadow-soft transition-all ${
+                      isAutoplayRunning
+                        ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                        : 'bg-accent hover:bg-accent-hover text-white'
+                    }`}
+                    title={
+                      isAutoplayRunning
+                        ? 'Pause autoplay'
+                        : 'Autoplay through all example words in sequence'
+                    }
+                  >
+                    {isAutoplayRunning ? (
+                      <>
+                        <Pause className="w-3 h-3" />
+                        <span>
+                          {exampleCountdown !== null
+                            ? `Next in ${exampleCountdown}s`
+                            : 'Speaking'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>Autoplay</span>
+                      </>
+                    )}
+                  </button>
                 )}
+
+                <div className="flex items-center gap-1 text-xs font-medium text-accent">
+                  {isRevealed ? (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5" />
+                      <span>Hide</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Tap card to reveal</span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
             {isRevealed ? (
               <div className="space-y-2.5 animate-fade-in">
-                {kanji.examples.map((example, i) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-xl bg-paper border border-paper-border flex items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <AudioPlayButton
-                        text={example.reading || example.word}
-                        id={`kanji-modal-ex-${kanji.id}-${i}`}
-                        size="xs"
-                        variant="soft"
-                      />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-lg font-medium text-charcoal font-japanese">
-                          <JapaneseText text={example.word} />
-                        </span>
-                        <span className="text-xs text-charcoal-muted font-japanese">
-                          {example.reading}
+                {kanji.examples.map((example, i) => {
+                  const isCurrentActive =
+                    isAutoplayRunning && activeExampleIndex === i
+
+                  return (
+                    <div
+                      key={i}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setActiveExampleIndex(i)
+                        if (isAutoplayRunning) {
+                          startExampleAutoplay(i)
+                        }
+                      }}
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-4 transition-all duration-150 cursor-pointer ${
+                        isCurrentActive
+                          ? 'ring-2 ring-accent bg-accent-surface/70 border-accent shadow-soft'
+                          : 'bg-paper border-paper-border hover:bg-paper-muted'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <AudioPlayButton
+                          text={example.reading || example.word}
+                          id={`kanji-modal-ex-${kanji.id}-${i}`}
+                          size="xs"
+                          variant="soft"
+                        />
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-lg font-medium text-charcoal font-japanese">
+                            <JapaneseText text={example.word} />
+                          </span>
+                          <span className="text-xs text-charcoal-muted font-japanese">
+                            {example.reading}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-shrink-0 text-right">
+                        {isCurrentActive && exampleCountdown !== null && (
+                          <span className="text-[10px] font-mono text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20">
+                            {exampleCountdown}s
+                          </span>
+                        )}
+                        <span className="text-sm font-medium text-charcoal-light">
+                          {example.meaning}
                         </span>
                       </div>
                     </div>
-                    <span className="text-sm font-medium text-charcoal-light text-right flex-shrink-0">
-                      {example.meaning}
-                    </span>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <div className="py-8 px-4 rounded-2xl bg-paper/50 border border-dashed border-paper-border text-center">

@@ -7,6 +7,8 @@ import {
   X,
   Volume2,
   Sparkles,
+  Play,
+  Pause,
 } from 'lucide-react'
 import {
   VocabularyItem,
@@ -18,6 +20,8 @@ import {
 import { JapaneseText } from '../JapaneseText'
 import { AudioPlayButton } from '../AudioPlayButton'
 import { VocabDetailModal } from './VocabDetailModal'
+import { useSettings } from '../../context/SettingsContext'
+import { useAutoplaySequence } from '../../hooks/useAutoplaySequence'
 
 interface VocabularyListProps {
   vocabulary: VocabularyItem[]
@@ -34,6 +38,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
   const [focusedIndex, setFocusedIndex] = useState<number>(0)
   const [isMobileModalOpen, setIsMobileModalOpen] = useState<boolean>(false)
   const itemRefs = useRef<(HTMLDivElement | null)[]>([])
+  const { settings } = useSettings()
 
   // Available sections in this chapter's vocab
   const availableSections = useMemo(() => {
@@ -89,6 +94,33 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
   }, [filteredVocab.length, focusedIndex])
 
   const focusedWord = filteredVocab[focusedIndex] || null
+
+  // Autoplay sequence controller
+  const {
+    isRunning: isAutoplayRunning,
+    countdown: autoplayCountdown,
+    toggle: toggleAutoplay,
+  } = useAutoplaySequence({
+    totalItems: filteredVocab.length,
+    currentIndex: focusedIndex,
+    onIndexChange: (idx) => {
+      setFocusedIndex(idx)
+      itemRefs.current[idx]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      })
+    },
+    getAudioText: (idx) => {
+      const item = filteredVocab[idx]
+      return item ? item.reading || item.word : ''
+    },
+    getTrackId: (idx) => {
+      const item = filteredVocab[idx]
+      return item ? `vocab-row-${item.id}` : `vocab-row-${idx}`
+    },
+    intervalSeconds: settings.autoplayInterval,
+    speechRate: settings.speechRate,
+  })
 
   // Fast keyboard navigation (Up / Down arrows to follow audio tracks)
   useEffect(() => {
@@ -290,6 +322,42 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Easy-to-Scan Vocabulary List */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-2">
+          {/* Autoplay & Word Count Bar */}
+          <div className="flex items-center justify-between px-1 pb-1">
+            <span className="text-xs text-charcoal-muted font-medium">
+              {filteredVocab.length} words {searchQuery && `found for "${searchQuery}"`}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => toggleAutoplay()}
+              className={`flex items-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-semibold shadow-soft transition-all duration-150 ${
+                isAutoplayRunning
+                  ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                  : 'bg-accent hover:bg-accent-hover text-white'
+              }`}
+              title={isAutoplayRunning ? 'Pause autoplay' : 'Start hands-free autoplay'}
+            >
+              {isAutoplayRunning ? (
+                <>
+                  <Pause className="w-3.5 h-3.5" />
+                  <span>Pause Autoplay</span>
+                  <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                    {autoplayCountdown !== null ? `Next in ${autoplayCountdown}s` : 'Playing'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Autoplay</span>
+                  <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                    {settings.autoplayInterval}s gap
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+
           {filteredVocab.length === 0 ? (
             <div className="p-8 text-center bg-paper-card rounded-2xl border border-paper-border">
               <p className="text-sm text-charcoal-muted">No vocabulary matches your search.</p>
@@ -531,6 +599,9 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
         onClose={() => setIsMobileModalOpen(false)}
         onPrev={() => handlePrevWord(true)}
         onNext={() => handleNextWord(true)}
+        isAutoplayRunning={isAutoplayRunning}
+        autoplayCountdown={autoplayCountdown}
+        onToggleAutoplay={toggleAutoplay}
       />
     </div>
   )

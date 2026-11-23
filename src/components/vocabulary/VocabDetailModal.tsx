@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react'
-import { ChevronLeft, ChevronRight, X, Sparkles, Volume2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, Sparkles, Volume2, Play, Pause } from 'lucide-react'
 import {
   VocabularyItem,
   VOCAB_CATEGORY_LABELS,
@@ -16,6 +16,9 @@ interface VocabDetailModalProps {
   onClose: () => void
   onPrev: () => void
   onNext: () => void
+  isAutoplayRunning?: boolean
+  autoplayCountdown?: number | null
+  onToggleAutoplay?: () => void
 }
 
 export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
@@ -26,6 +29,9 @@ export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
   onClose,
   onPrev,
   onNext,
+  isAutoplayRunning = false,
+  autoplayCountdown = null,
+  onToggleAutoplay,
 }) => {
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
@@ -116,13 +122,40 @@ export const VocabDetailModal: React.FC<VocabDetailModalProps> = ({
             )}
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full text-charcoal-muted hover:text-charcoal hover:bg-paper-muted transition-colors"
-            title="Close (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {onToggleAutoplay && (
+              <button
+                type="button"
+                onClick={onToggleAutoplay}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold shadow-soft transition-all ${
+                  isAutoplayRunning
+                    ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                    : 'bg-accent hover:bg-accent-hover text-white'
+                }`}
+                title={isAutoplayRunning ? 'Pause autoplay' : 'Start autoplay'}
+              >
+                {isAutoplayRunning ? (
+                  <>
+                    <Pause className="w-3 h-3" />
+                    <span>{autoplayCountdown !== null ? `${autoplayCountdown}s` : 'Playing'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>Autoplay</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-full text-charcoal-muted hover:text-charcoal hover:bg-paper-muted transition-colors"
+              title="Close (Esc)"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Content */}
