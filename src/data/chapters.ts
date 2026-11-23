@@ -59,7 +59,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Adjectives (い & な), weather, travel vocabulary, and nature kanji.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 16,
+    kanjiCount: 14,
     vocabCount: 52,
   },
   {
@@ -107,7 +107,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Past short forms, qualifying nouns with verbs, colors, and arts.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 14,
+    kanjiCount: 15,
     vocabCount: 86,
   },
   {
@@ -143,7 +143,7 @@ export const CHAPTERS: Chapter[] = [
     description: 'Illnesses, giving advice (ほうがいい), explanations (んです), and health.',
     hasKanji: true,
     isPopulated: true,
-    kanjiCount: 13,
+    kanjiCount: 14,
     vocabCount: 89,
   },
 
