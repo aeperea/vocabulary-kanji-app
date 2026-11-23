@@ -16,6 +16,7 @@ import {
   VOCAB_SECTION_LABELS,
 } from '../../types'
 import { JapaneseText } from '../JapaneseText'
+import { VocabDetailModal } from './VocabDetailModal'
 
 interface VocabularyListProps {
   vocabulary: VocabularyItem[]
@@ -30,6 +31,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
   const [selectedSection, setSelectedSection] = useState<string>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [focusedIndex, setFocusedIndex] = useState<number>(0)
+  const [isMobileModalOpen, setIsMobileModalOpen] = useState<boolean>(false)
   const itemRefs = useRef<(HTMLDivElement | null)[]>([])
 
   // Available sections in this chapter's vocab
@@ -120,23 +122,43 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [filteredVocab.length])
 
-  const handleSelectWord = (index: number) => {
+  const handleSelectWord = (index: number, openModalOnMobile = false) => {
     setFocusedIndex(index)
+    if (openModalOnMobile) {
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setIsMobileModalOpen(true)
+        return
+      }
+    }
     itemRefs.current[index]?.scrollIntoView({
       behavior: 'smooth',
       block: 'nearest',
     })
   }
 
-  const handlePrevWord = () => {
+  const handlePrevWord = (keepModalOpen = false) => {
     if (focusedIndex > 0) {
-      handleSelectWord(focusedIndex - 1)
+      const prevIdx = focusedIndex - 1
+      setFocusedIndex(prevIdx)
+      if (!keepModalOpen) {
+        itemRefs.current[prevIdx]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        })
+      }
     }
   }
 
-  const handleNextWord = () => {
+  const handleNextWord = (keepModalOpen = false) => {
     if (focusedIndex < filteredVocab.length - 1) {
-      handleSelectWord(focusedIndex + 1)
+      const nextIdx = focusedIndex + 1
+      setFocusedIndex(nextIdx)
+      if (!keepModalOpen) {
+        itemRefs.current[nextIdx]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        })
+      }
     }
   }
 
@@ -293,7 +315,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                   ref={(el) => {
                     itemRefs.current[index] = el
                   }}
-                  onClick={() => handleSelectWord(index)}
+                  onClick={() => handleSelectWord(index, true)}
                   className={`group flex items-center justify-between p-3.5 sm:px-4 rounded-xl border transition-all duration-150 cursor-pointer ${
                     isSelected
                       ? 'bg-accent-surface border-accent shadow-soft ring-1 ring-accent/30'
@@ -371,9 +393,9 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
           )}
         </div>
 
-        {/* Right Column: Sticky Focused Word Detail Card (Desktop) & Floating Sheet (Mobile) */}
+        {/* Right Column: Sticky Focused Word Detail Card (Desktop) */}
         {focusedWord && (
-          <div className="lg:col-span-5 xl:col-span-4 sticky top-20">
+          <div className="hidden lg:block lg:col-span-5 xl:col-span-4 sticky top-20">
             <div className="bg-paper-card rounded-2xl border border-paper-border shadow-soft-md p-6 overflow-hidden">
               {/* Header: Tracker & Category */}
               <div className="flex items-center justify-between text-xs text-charcoal-muted pb-3 mb-4 border-b border-paper-border">
@@ -421,7 +443,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                   <JapaneseText text={focusedWord.word} />
                 </div>
 
-                {/* Pure Kana Reading (Always distinct, pure kana with no kanji) */}
+                {/* Pure Kana Reading */}
                 <div className="mt-2 py-1.5 px-3 rounded-lg bg-paper-muted inline-block">
                   <span className="text-xs text-charcoal-muted block text-[10px] uppercase font-semibold tracking-wider">
                     Pure Kana Reading
@@ -450,7 +472,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
               {/* Fast Step Navigation Buttons */}
               <div className="mt-6 pt-4 border-t border-paper-border flex items-center justify-between gap-3">
                 <button
-                  onClick={handlePrevWord}
+                  onClick={() => handlePrevWord(false)}
                   disabled={focusedIndex === 0}
                   className={`flex-1 flex items-center justify-center gap-1 py-2 px-3 rounded-xl border text-xs font-semibold transition-colors ${
                     focusedIndex > 0
@@ -463,7 +485,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                 </button>
 
                 <button
-                  onClick={handleNextWord}
+                  onClick={() => handleNextWord(false)}
                   disabled={focusedIndex === filteredVocab.length - 1}
                   className={`flex-1 flex items-center justify-center gap-1 py-2 px-3 rounded-xl text-xs font-semibold transition-colors ${
                     focusedIndex < filteredVocab.length - 1
@@ -483,6 +505,17 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
           </div>
         )}
       </div>
+
+      {/* Mobile Card Modal View */}
+      <VocabDetailModal
+        item={focusedWord}
+        currentIndex={focusedIndex}
+        totalCount={filteredVocab.length}
+        isOpen={isMobileModalOpen}
+        onClose={() => setIsMobileModalOpen(false)}
+        onPrev={() => handlePrevWord(true)}
+        onNext={() => handleNextWord(true)}
+      />
     </div>
   )
 }
