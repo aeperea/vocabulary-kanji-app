@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BookA, CheckCircle2, PenTool, Sparkles } from 'lucide-react'
+import { BookA, CheckCircle2, PenTool, Sparkles, ArrowRight } from 'lucide-react'
 import { Chapter } from '../types'
 import { JapaneseText } from './JapaneseText'
 
@@ -107,7 +107,12 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
                   : 'bg-paper-card/60 border-paper-border/60 opacity-80'
               }`}
             >
-              <div>
+              {/* Top area: Entire top is a clickable link directly into the chapter */}
+              <Link
+                to="/chapter/$chapterId/$section"
+                params={{ chapterId: String(chapter.number), section: 'vocab' }}
+                className="block group/card cursor-pointer focus:outline-none"
+              >
                 {/* Chapter Meta Badges */}
                 <div className="flex items-center justify-between mb-2.5">
                   <div className="flex items-center gap-2">
@@ -132,7 +137,7 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
                 </div>
 
                 {/* Chapter Titles */}
-                <h3 className="text-lg font-bold text-charcoal flex items-baseline gap-2">
+                <h3 className="text-lg font-bold text-charcoal group-hover/card:text-accent transition-colors flex items-baseline gap-2">
                   <span>{chapter.titleEn}</span>
                   <span className="text-sm font-normal text-charcoal-muted font-japanese">
                     <JapaneseText text={chapter.titleJp} />
@@ -143,54 +148,65 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
                 <p className="text-xs text-charcoal-light mt-1.5 line-clamp-2">
                   {chapter.description}
                 </p>
-              </div>
+              </Link>
 
-              {/* Bottom: Available Sections & Direct Action Links */}
-              <div className="mt-5 pt-3.5 border-t border-paper-border/70 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs">
-                  {/* Vocabulary section tag */}
-                  <div className="flex items-center gap-1 text-charcoal-light font-medium">
-                    <BookA className="w-3.5 h-3.5 text-accent" />
-                    <span>
-                      {chapter.vocabCount > 0 ? `${chapter.vocabCount} words` : 'Vocab'}
-                    </span>
-                  </div>
+              {/* Bottom Action Tiles: Prominent, Thumb-Friendly Study Buttons */}
+              <div className="mt-4 pt-3.5 border-t border-paper-border/70">
+                {chapter.hasKanji ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {/* Vocabulary Action Tile */}
+                    <Link
+                      to="/chapter/$chapterId/$section"
+                      params={{ chapterId: String(chapter.number), section: 'vocab' }}
+                      className="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-paper border border-paper-border hover:bg-paper-muted text-charcoal shadow-soft hover:shadow transition-all group/btn"
+                    >
+                      <BookA className="w-4 h-4 text-accent group-hover/btn:scale-110 transition-transform flex-shrink-0" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="leading-tight text-charcoal font-bold">Vocab</span>
+                        <span className="text-[10px] text-charcoal-muted font-normal truncate">
+                          {chapter.vocabCount} words
+                        </span>
+                      </div>
+                    </Link>
 
-                  {/* Kanji availability indicator */}
-                  <div className="flex items-center gap-1 text-charcoal-light font-medium">
-                    <PenTool className="w-3.5 h-3.5 text-teal-700" />
-                    <span>
-                      {chapter.hasKanji
-                        ? chapter.kanjiCount > 0
-                          ? `${chapter.kanjiCount} kanji`
-                          : 'Kanji'
-                        : 'No Kanji (Starts Ch. 3)'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Quick study links */}
-                <div className="flex items-center gap-1.5">
-                  {/* Link to Vocab */}
-                  <Link
-                    to="/chapter/$chapterId/$section"
-                    params={{ chapterId: String(chapter.number), section: 'vocab' }}
-                    className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-paper border border-paper-border hover:bg-paper-muted text-charcoal transition-colors"
-                  >
-                    Vocab
-                  </Link>
-
-                  {/* Link to Kanji (if applicable) */}
-                  {chapter.hasKanji && (
+                    {/* Kanji Action Tile */}
                     <Link
                       to="/chapter/$chapterId/$section"
                       params={{ chapterId: String(chapter.number), section: 'kanji' }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-accent text-white hover:bg-accent-hover shadow-soft transition-colors"
+                      className="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-accent text-white hover:bg-accent-hover shadow-soft hover:shadow transition-all group/btn"
                     >
-                      Kanji
+                      <PenTool className="w-4 h-4 text-white group-hover/btn:scale-110 transition-transform flex-shrink-0" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="leading-tight text-white font-bold">Kanji</span>
+                        <span className="text-[10px] text-white/80 font-normal truncate">
+                          {chapter.kanjiCount} kanji
+                        </span>
+                      </div>
                     </Link>
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <div>
+                    {/* Full-width Vocab for Chapters without Kanji (Ch 1 & 2) */}
+                    <Link
+                      to="/chapter/$chapterId/$section"
+                      params={{ chapterId: String(chapter.number), section: 'vocab' }}
+                      className="w-full flex items-center justify-between py-2.5 px-4 rounded-xl text-xs font-semibold bg-accent text-white hover:bg-accent-hover shadow-soft hover:shadow transition-all group/btn"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <BookA className="w-4 h-4 text-white group-hover/btn:scale-110 transition-transform flex-shrink-0" />
+                        <div className="flex flex-col text-left">
+                          <span className="leading-tight font-bold">Study Vocabulary</span>
+                          <span className="text-[10px] text-white/80 font-normal">
+                            {chapter.vocabCount} words &bull; No kanji in Ch. {chapter.number}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-bold text-white/90 flex items-center gap-1">
+                        Start <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                      </span>
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           )
