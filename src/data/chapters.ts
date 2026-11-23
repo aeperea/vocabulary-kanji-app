@@ -158,7 +158,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 45,
+    vocabCount: 77,
   },
   {
     id: 14,
@@ -170,7 +170,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 34,
+    vocabCount: 52,
   },
   {
     id: 15,
@@ -182,7 +182,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 40,
+    vocabCount: 72,
   },
   {
     id: 16,
@@ -194,7 +194,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 34,
+    vocabCount: 52,
   },
   {
     id: 17,
@@ -206,7 +206,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 45,
+    vocabCount: 77,
   },
   {
     id: 18,
@@ -218,7 +218,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 47,
+    vocabCount: 55,
   },
   {
     id: 19,
@@ -230,7 +230,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 33,
+    vocabCount: 51,
   },
   {
     id: 20,
@@ -242,7 +242,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 34,
+    vocabCount: 54,
   },
   {
     id: 21,
@@ -254,7 +254,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 32,
+    vocabCount: 55,
   },
   {
     id: 22,
@@ -266,7 +266,7 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 14,
-    vocabCount: 30,
+    vocabCount: 56,
   },
   {
     id: 23,
@@ -278,6 +278,6 @@ export const CHAPTERS: Chapter[] = [
     hasKanji: true,
     isPopulated: true,
     kanjiCount: 16,
-    vocabCount: 32,
+    vocabCount: 47,
   },
 ]
