@@ -22,6 +22,7 @@ import { AudioPlayButton } from '../AudioPlayButton'
 import { VocabDetailModal } from './VocabDetailModal'
 import { useSettings } from '../../context/SettingsContext'
 import { useAutoplaySequence } from '../../hooks/useAutoplaySequence'
+import { fuzzySearchList } from '../../utils/fuzzySearch'
 
 interface VocabularyListProps {
   vocabulary: VocabularyItem[]
@@ -58,25 +59,30 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     return Array.from(categories)
   }, [vocabulary, selectedSection])
 
-  // Filtered vocabulary
+  // Filtered vocabulary with fuzzy search
   const filteredVocab = useMemo(() => {
-    return vocabulary.filter((item) => {
+    // 1. Filter by Section and Category
+    const baseList = vocabulary.filter((item) => {
       const matchesSection =
         selectedSection === 'all' || (item.sectionType || 'main') === selectedSection
 
       const matchesCategory =
         selectedCategory === 'all' || item.category === selectedCategory
 
-      const query = searchQuery.trim().toLowerCase()
-      const matchesSearch =
-        !query ||
-        item.word.toLowerCase().includes(query) ||
-        item.reading.toLowerCase().includes(query) ||
-        item.meaning.toLowerCase().includes(query) ||
-        (item.subCategory && item.subCategory.toLowerCase().includes(query))
-
-      return matchesSection && matchesCategory && matchesSearch
+      return matchesSection && matchesCategory
     })
+
+    // 2. Apply fuzzy search across word, reading, meaning, and subcategory
+    if (!searchQuery.trim()) {
+      return baseList
+    }
+
+    return fuzzySearchList(baseList, searchQuery, [
+      (v) => v.word,
+      (v) => v.reading,
+      (v) => v.meaning,
+      (v) => v.subCategory,
+    ])
   }, [vocabulary, selectedSection, selectedCategory, searchQuery])
 
   // Reset category if not available in current section
