@@ -354,21 +354,21 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                         startExampleAutoplay(i)
                       }
                     }}
-                    className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-all duration-150 cursor-pointer ${
+                    className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 transition-all duration-150 cursor-pointer ${
                       isCurrentActive
                         ? 'ring-2 ring-accent bg-accent-surface/70 border-accent shadow-soft'
                         : 'bg-paper-card border-paper-border hover:bg-paper-muted'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 sm:flex-shrink-0">
                       <AudioPlayButton
                         text={ex.reading || ex.word}
                         id={`kanji-seq-ex-${currentKanji.id}-${i}`}
                         size="xs"
                         variant="soft"
                       />
-                      <div>
-                        <div className="text-base font-semibold text-charcoal font-japanese">
+                      <div className="flex flex-col min-w-0">
+                        <div className="text-base font-semibold text-charcoal font-japanese leading-snug">
                           <JapaneseText text={ex.word} />
                         </div>
                         <div className="text-xs text-charcoal-muted font-japanese">
@@ -377,15 +377,18 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 flex-shrink-0 text-right">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0 sm:text-right min-w-0 sm:flex-1">
+                      <span
+                        className="text-xs sm:text-sm font-medium text-charcoal-light leading-snug"
+                        title={ex.meaning}
+                      >
+                        {ex.meaning}
+                      </span>
                       {isCurrentActive && exampleCountdown !== null && (
-                        <span className="text-[10px] font-mono text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20">
+                        <span className="text-[10px] font-mono text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20 flex-shrink-0">
                           {exampleCountdown}s
                         </span>
                       )}
-                      <span className="text-xs sm:text-sm font-medium text-charcoal-light">
-                        {ex.meaning}
-                      </span>
                     </div>
                   </div>
                 )

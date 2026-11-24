@@ -401,14 +401,14 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                     itemRefs.current[index] = el
                   }}
                   onClick={() => handleSelectWord(index, true)}
-                  className={`group flex items-center justify-between p-3.5 sm:px-4 rounded-xl border transition-all duration-150 cursor-pointer ${
+                  className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3.5 sm:px-4 rounded-xl border transition-all duration-150 cursor-pointer ${
                     isSelected
                       ? 'bg-accent-surface border-accent shadow-soft ring-1 ring-accent/30'
                       : 'bg-paper-card border-paper-border hover:border-paper-border/90 hover:bg-paper-muted/60'
                   }`}
                 >
-                  {/* Left: Index & Japanese word */}
-                  <div className="flex items-center gap-2.5 min-w-0 pr-3">
+                  {/* Left / Top: Index & Japanese word */}
+                  <div className="flex items-center gap-2.5 min-w-0 sm:flex-shrink-0">
                     <span
                       className={`text-[11px] font-mono w-5 text-right flex-shrink-0 ${
                         isSelected ? 'text-accent font-bold' : 'text-charcoal-muted'
@@ -425,7 +425,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                     />
 
                     <div className="flex flex-col min-w-0">
-                      <div className="flex items-baseline gap-2 truncate">
+                      <div className="flex items-baseline gap-2 flex-wrap">
                         {/* Kanji / Written Form with JapaneseText */}
                         <span className="text-base sm:text-lg font-medium text-charcoal font-japanese leading-snug">
                           <JapaneseText text={item.word} />
@@ -433,7 +433,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
 
                         {/* Pure Kana Reading */}
                         {item.reading !== item.word && (
-                          <span className="text-xs text-charcoal-muted font-japanese truncate">
+                          <span className="text-xs text-charcoal-muted font-japanese">
                             {item.reading}
                           </span>
                         )}
@@ -458,13 +458,16 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                     </div>
                   </div>
 
-                  {/* Right: Meaning & Badges */}
-                  <div className="flex items-center gap-2 flex-shrink-0 text-right">
-                    <span className="text-xs sm:text-sm font-medium text-charcoal-light max-w-[180px] sm:max-w-[260px] truncate">
+                  {/* Right / Bottom: Meaning & Badges */}
+                  <div className="flex items-center justify-between sm:justify-end gap-2 pl-14 sm:pl-0 sm:text-right min-w-0 sm:flex-1">
+                    <span
+                      className="text-xs sm:text-sm font-medium text-charcoal-light leading-snug"
+                      title={item.meaning}
+                    >
                       {item.meaning}
                     </span>
 
-                    <div className="hidden sm:flex items-center gap-1">
+                    <div className="flex items-center gap-1 flex-shrink-0">
                       {secInfo && item.sectionType !== 'main' && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800">
                           {secInfo.badge}

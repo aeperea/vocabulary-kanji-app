@@ -282,13 +282,13 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                           startExampleAutoplay(i)
                         }
                       }}
-                      className={`p-3 rounded-xl border flex items-center justify-between gap-4 transition-all duration-150 cursor-pointer ${
+                      className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-all duration-150 cursor-pointer ${
                         isCurrentActive
                           ? 'ring-2 ring-accent bg-accent-surface/70 border-accent shadow-soft'
                           : 'bg-paper border-paper-border hover:bg-paper-muted'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0 sm:flex-shrink-0">
                         <AudioPlayButton
                           text={example.reading || example.word}
                           id={`kanji-modal-ex-${kanji.id}-${i}`}
@@ -296,7 +296,7 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                           variant="soft"
                         />
                         <div className="flex flex-col min-w-0">
-                          <span className="text-lg font-medium text-charcoal font-japanese">
+                          <span className="text-lg font-medium text-charcoal font-japanese leading-snug">
                             <JapaneseText text={example.word} />
                           </span>
                           <span className="text-xs text-charcoal-muted font-japanese">
@@ -305,15 +305,18 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0 text-right">
+                      <div className="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0 sm:text-right min-w-0 sm:flex-1">
+                        <span
+                          className="text-xs sm:text-sm font-medium text-charcoal-light leading-snug"
+                          title={example.meaning}
+                        >
+                          {example.meaning}
+                        </span>
                         {isCurrentActive && exampleCountdown !== null && (
-                          <span className="text-[10px] font-mono text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20">
+                          <span className="text-[10px] font-mono text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20 flex-shrink-0">
                             {exampleCountdown}s
                           </span>
                         )}
-                        <span className="text-sm font-medium text-charcoal-light">
-                          {example.meaning}
-                        </span>
                       </div>
                     </div>
                   )
