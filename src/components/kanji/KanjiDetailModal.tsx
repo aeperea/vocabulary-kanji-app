@@ -20,7 +20,7 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
   onClose,
   onSelectKanji,
 }) => {
-  const [isRevealed, setIsRevealed] = useState(false)
+  const [isRevealed, setIsRevealed] = useState(true)
   const [activeExampleIndex, setActiveExampleIndex] = useState<number | null>(null)
   const { settings } = useSettings()
 
@@ -52,10 +52,22 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
 
   // Reset state when active kanji changes
   useEffect(() => {
-    setIsRevealed(false)
+    setIsRevealed(true)
     setActiveExampleIndex(null)
     stopExampleAutoplay()
   }, [kanji?.id, stopExampleAutoplay])
+
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (kanji) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [kanji])
 
   const kanjiReadingsInfo = kanji ? getKanjiSpeechReadings(kanji) : null
 
@@ -99,8 +111,14 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
   if (!kanji) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg bg-paper-card rounded-3xl border border-paper-border shadow-soft-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-lg bg-paper-card rounded-3xl border border-paper-border shadow-soft-lg overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Top Header Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-paper-border/70 bg-paper">
           <div className="flex items-center gap-2">
@@ -250,7 +268,15 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                   </button>
                 )}
 
-                <div className="flex items-center gap-1 text-xs font-medium text-accent">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setIsRevealed((prev) => !prev)
+                  }}
+                  className="flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-hover transition-colors"
+                  title={isRevealed ? 'Hide example words' : 'Show example words'}
+                >
                   {isRevealed ? (
                     <>
                       <EyeOff className="w-3.5 h-3.5" />
@@ -259,10 +285,10 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                   ) : (
                     <>
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Tap card to reveal</span>
+                      <span>Show</span>
                     </>
                   )}
-                </div>
+                </button>
               </div>
             </div>
 
@@ -276,10 +302,12 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                     <div
                       key={i}
                       onClick={(e) => {
-                        e.stopPropagation()
-                        setActiveExampleIndex(i)
                         if (isAutoplayRunning) {
+                          e.stopPropagation()
+                          setActiveExampleIndex(i)
                           startExampleAutoplay(i)
+                        } else {
+                          setIsRevealed(false)
                         }
                       }}
                       className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-all duration-150 cursor-pointer ${
@@ -325,7 +353,7 @@ export const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
             ) : (
               <div className="py-8 px-4 rounded-2xl bg-paper/50 border border-dashed border-paper-border text-center">
                 <p className="text-sm text-charcoal-light font-medium">
-                  Tap anywhere to reveal example words
+                  Tap anywhere to show example words
                 </p>
                 <p className="text-xs text-charcoal-muted mt-1">
                   Or press <kbd className="px-1.5 py-0.5 bg-paper-card border border-paper-border rounded text-[10px]">Space</kbd> / <kbd className="px-1.5 py-0.5 bg-paper-card border border-paper-border rounded text-[10px]">Enter</kbd>

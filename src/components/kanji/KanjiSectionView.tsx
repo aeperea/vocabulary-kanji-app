@@ -129,7 +129,7 @@ export const KanjiSectionView: React.FC<KanjiSectionViewProps> = ({
             </span>
           </h2>
           <p className="text-xs text-charcoal-light mt-0.5">
-            Click any kanji card to view readings and tap to reveal textbook example words.
+            Click any kanji card to view readings and textbook example words.
           </p>
         </div>
 

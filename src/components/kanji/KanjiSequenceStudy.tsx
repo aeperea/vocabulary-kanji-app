@@ -27,7 +27,7 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
   onExit,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isRevealed, setIsRevealed] = useState(false)
+  const [isRevealed, setIsRevealed] = useState(true)
   const [activeExampleIndex, setActiveExampleIndex] = useState<number | null>(null)
   const touchStartX = useRef<number | null>(null)
   const touchStartY = useRef<number | null>(null)
@@ -65,7 +65,7 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
 
   // Reset reveal and autoplay when index changes
   useEffect(() => {
-    setIsRevealed(false)
+    setIsRevealed(true)
     setActiveExampleIndex(null)
     stopExampleAutoplay()
   }, [currentIndex, stopExampleAutoplay])
@@ -322,7 +322,15 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                 </button>
               )}
 
-              <span className="text-xs text-accent font-medium flex items-center gap-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleToggleReveal()
+                }}
+                className="text-xs text-accent font-medium flex items-center gap-1 hover:text-accent-hover transition-colors"
+                title={isRevealed ? 'Hide example words' : 'Show example words'}
+              >
                 {isRevealed ? (
                   <>
                     <EyeOff className="w-3.5 h-3.5" />
@@ -331,10 +339,10 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                 ) : (
                   <>
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Tap to reveal</span>
+                    <span>Show</span>
                   </>
                 )}
-              </span>
+              </button>
             </div>
           </div>
 
@@ -348,10 +356,12 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
                   <div
                     key={i}
                     onClick={(e) => {
-                      e.stopPropagation()
-                      setActiveExampleIndex(i)
                       if (isAutoplayRunning) {
+                        e.stopPropagation()
+                        setActiveExampleIndex(i)
                         startExampleAutoplay(i)
+                      } else {
+                        handleToggleReveal()
                       }
                     }}
                     className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 transition-all duration-150 cursor-pointer ${
@@ -397,7 +407,7 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
           ) : (
             <div className="py-6 px-4 rounded-xl border border-dashed border-paper-border text-center bg-paper-card/60">
               <p className="text-xs text-charcoal-light font-medium">
-                Tap card to reveal Genki textbook examples
+                Tap card to show Genki textbook examples
               </p>
               <p className="text-[11px] text-charcoal-muted mt-0.5">
                 Swipe left / right or use arrow keys
@@ -428,7 +438,7 @@ export const KanjiSequenceStudy: React.FC<KanjiSequenceStudyProps> = ({
           title="Toggle Reveal (Spacebar)"
         >
           {isRevealed ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          <span>{isRevealed ? 'Hide' : 'Reveal'}</span>
+          <span>{isRevealed ? 'Hide' : 'Show'}</span>
         </button>
 
         <button
