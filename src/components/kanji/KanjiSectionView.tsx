@@ -6,6 +6,7 @@ import { KanjiCard } from './KanjiCard'
 import { KanjiDetailModal } from './KanjiDetailModal'
 import { KanjiSequenceStudy } from './KanjiSequenceStudy'
 import { fuzzySearchList } from '../../utils/fuzzySearch'
+import { useDebounce } from '../../hooks/useDebounce'
 
 interface KanjiSectionViewProps {
   chapter: Chapter
@@ -19,19 +20,20 @@ export const KanjiSectionView: React.FC<KanjiSectionViewProps> = ({
   const [studyMode, setStudyMode] = useState<'grid' | 'sequence'>('grid')
   const [selectedKanji, setSelectedKanji] = useState<KanjiItem | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 200)
 
   // Fuzzy filter kanji by character, meaning, readings, and example words
   const filteredKanjiList = useMemo(() => {
-    if (!searchQuery.trim()) return kanjiList
+    if (!debouncedSearchQuery.trim()) return kanjiList
 
-    return fuzzySearchList(kanjiList, searchQuery, [
+    return fuzzySearchList(kanjiList, debouncedSearchQuery, [
       (k) => k.character,
       (k) => k.meanings.join(' '),
       (k) => k.onyomi.join(' '),
       (k) => k.kunyomi.join(' '),
       (k) => k.examples?.map((e) => `${e.word} ${e.reading} ${e.meaning}`).join(' '),
     ])
-  }, [kanjiList, searchQuery])
+  }, [kanjiList, debouncedSearchQuery])
 
   // Handle case where chapter has no kanji (Chapters 1 & 2)
   if (!chapter.hasKanji) {

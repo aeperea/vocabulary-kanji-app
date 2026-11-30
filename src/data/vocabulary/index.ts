@@ -53,6 +53,12 @@ export function getVocabularyByChapter(chapterNumber: number): VocabularyItem[] 
   return VOCAB_BY_CHAPTER[chapterNumber] || []
 }
 
+export const ALL_VOCABULARY: VocabularyItem[] = Object.values(VOCAB_BY_CHAPTER).flat()
+
+export function getAllVocabulary(): VocabularyItem[] {
+  return ALL_VOCABULARY
+}
+
 export function getVocabularyById(id: string): VocabularyItem | undefined {
   for (const list of Object.values(VOCAB_BY_CHAPTER)) {
     const found = list.find((v) => v.id === id)

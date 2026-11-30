@@ -22,18 +22,24 @@ import { AudioPlayButton } from '../AudioPlayButton'
 import { VocabDetailModal } from './VocabDetailModal'
 import { useSettings } from '../../context/SettingsContext'
 import { useAutoplaySequence } from '../../hooks/useAutoplaySequence'
+import { useDebounce } from '../../hooks/useDebounce'
 import { fuzzySearchList } from '../../utils/fuzzySearch'
 
 interface VocabularyListProps {
   vocabulary: VocabularyItem[]
-  chapterNumber: number
+  chapterNumber?: number
+  showChapter?: boolean
+  title?: string
 }
 
 export const VocabularyList: React.FC<VocabularyListProps> = ({
   vocabulary,
   chapterNumber,
+  showChapter = false,
+  title,
 }) => {
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 200)
   const [selectedSection, setSelectedSection] = useState<string>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [focusedIndex, setFocusedIndex] = useState<number>(0)
@@ -73,17 +79,17 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
     })
 
     // 2. Apply fuzzy search across word, reading, meaning, and subcategory
-    if (!searchQuery.trim()) {
+    if (!debouncedSearchQuery.trim()) {
       return baseList
     }
 
-    return fuzzySearchList(baseList, searchQuery, [
+    return fuzzySearchList(baseList, debouncedSearchQuery, [
       (v) => v.word,
       (v) => v.reading,
       (v) => v.meaning,
       (v) => v.subCategory,
     ])
-  }, [vocabulary, selectedSection, selectedCategory, searchQuery])
+  }, [vocabulary, selectedSection, selectedCategory, debouncedSearchQuery])
 
   // Reset category if not available in current section
   useEffect(() => {
@@ -218,7 +224,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
         <div className="flex items-center gap-2">
           <Headphones className="w-4 h-4 text-accent flex-shrink-0" />
           <span className="font-medium text-accent">
-            Genki Ch. {chapterNumber} Audio Pacing Mode
+            {title || (chapterNumber ? `Genki Ch. ${chapterNumber} Audio Pacing Mode` : 'Genki Vocabulary Audio Pacing Mode')}
           </span>
           <span className="hidden md:inline text-charcoal-muted">
             &bull; Follow along with the textbook audio tracks
@@ -468,6 +474,11 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                     </span>
 
                     <div className="flex items-center gap-1 flex-shrink-0">
+                      {showChapter && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-accent-surface text-accent border border-accent/20">
+                          Ch. {item.chapter}
+                        </span>
+                      )}
                       {secInfo && item.sectionType !== 'main' && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800">
                           {secInfo.badge}

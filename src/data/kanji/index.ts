@@ -49,6 +49,12 @@ export function getKanjiByChapter(chapterNumber: number): KanjiItem[] {
   return KANJI_BY_CHAPTER[chapterNumber] || []
 }
 
+export const ALL_KANJI: KanjiItem[] = Object.values(KANJI_BY_CHAPTER).flat()
+
+export function getAllKanji(): KanjiItem[] {
+  return ALL_KANJI
+}
+
 export function getKanjiById(id: string): KanjiItem | undefined {
   for (const list of Object.values(KANJI_BY_CHAPTER)) {
     const found = list.find((k) => k.id === id)

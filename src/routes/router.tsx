@@ -14,6 +14,8 @@ import { ChapterTabs } from '../components/ChapterTabs'
 import { ChapterSelectionView } from '../components/ChapterSelectionView'
 import { KanjiSectionView } from '../components/kanji/KanjiSectionView'
 import { VocabularyList } from '../components/vocabulary/VocabularyList'
+import { AllVocabularyView } from '../components/vocabulary/AllVocabularyView'
+import { AllKanjiView } from '../components/kanji/AllKanjiView'
 import { CHAPTERS } from '../data/chapters'
 import { getKanjiByChapter } from '../data/kanji'
 import { getVocabularyByChapter } from '../data/vocabulary'
@@ -23,10 +25,21 @@ const RootLayout: React.FC = () => {
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
 
-  // Extract chapter number from pathname if present (e.g. /chapter/3/kanji)
+  // Determine active section and chapter
+  let currentSection: 'kanji' | 'vocab' | 'overview' | 'all-vocab' | 'all-kanji' | undefined = undefined
+  if (pathname === '/all-vocab' || pathname === '/vocab') {
+    currentSection = 'all-vocab'
+  } else if (pathname === '/all-kanji' || pathname === '/kanji') {
+    currentSection = 'all-kanji'
+  } else {
+    const chapterMatch = pathname.match(/\/chapter\/(\d+)(?:\/(\w+))?/)
+    if (chapterMatch && chapterMatch[2]) {
+      currentSection = chapterMatch[2] as 'kanji' | 'vocab'
+    }
+  }
+
   const chapterMatch = pathname.match(/\/chapter\/(\d+)(?:\/(\w+))?/)
   const currentChapterNum = chapterMatch ? parseInt(chapterMatch[1], 10) : undefined
-  const currentSection = chapterMatch && chapterMatch[2] ? (chapterMatch[2] as 'kanji' | 'vocab') : undefined
 
   const currentChapter = currentChapterNum
     ? CHAPTERS.find((c) => c.number === currentChapterNum)
@@ -46,9 +59,17 @@ const RootLayout: React.FC = () => {
           <p>
             Genki (3rd Edition) Kanji &amp; Vocabulary Companion
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
             <Link to="/" className="hover:text-charcoal transition-colors">
               Chapters 1–23
+            </Link>
+            <span className="text-paper-border">&bull;</span>
+            <Link to="/all-vocab" className="hover:text-charcoal transition-colors">
+              All Vocabulary (1,720)
+            </Link>
+            <span className="text-paper-border">&bull;</span>
+            <Link to="/all-kanji" className="hover:text-charcoal transition-colors">
+              All Kanji (317)
             </Link>
             <span className="text-paper-border">&bull;</span>
             <span>Offline Ready</span>
@@ -141,11 +162,42 @@ const chapterSectionRoute = createRoute({
   component: ChapterSectionComponent,
 })
 
+// 5. All Vocabulary Route (/all-vocab)
+const allVocabRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/all-vocab',
+  component: AllVocabularyView,
+})
+
+// 6. All Kanji Route (/all-kanji)
+const allKanjiRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/all-kanji',
+  component: AllKanjiView,
+})
+
+// 7. Aliases for /vocab and /kanji
+const vocabRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/vocab',
+  component: () => <Navigate to="/all-vocab" replace />,
+})
+
+const kanjiRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/kanji',
+  component: () => <Navigate to="/all-kanji" replace />,
+})
+
 // Route tree
 const routeTree = rootRoute.addChildren([
   indexRoute,
   chapterRedirectRoute,
   chapterSectionRoute,
+  allVocabRoute,
+  allKanjiRoute,
+  vocabRedirectRoute,
+  kanjiRedirectRoute,
 ])
 
 export const router = createRouter({

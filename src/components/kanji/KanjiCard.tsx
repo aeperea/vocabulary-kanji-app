@@ -4,21 +4,29 @@ import { KanjiItem } from '../../types'
 interface KanjiCardProps {
   kanji: KanjiItem
   onClick: () => void
+  showChapter?: boolean
 }
 
-export const KanjiCard: React.FC<KanjiCardProps> = ({ kanji, onClick }) => {
+export const KanjiCard: React.FC<KanjiCardProps> = ({ kanji, onClick, showChapter = false }) => {
   return (
     <button
       onClick={onClick}
       className="group relative flex flex-col justify-between p-4 bg-paper-card rounded-2xl border border-paper-border hover:border-accent/40 shadow-soft hover:shadow-soft-md transition-all duration-200 text-left cursor-pointer active:scale-[0.98]"
     >
-      {/* Top: Stroke count tag */}
+      {/* Top: Stroke count & Chapter tag */}
       <div className="flex items-center justify-between w-full text-xs text-charcoal-muted mb-2">
-        <span className="font-mono text-[11px] bg-paper-muted px-1.5 py-0.5 rounded">
-          {kanji.strokeCount} strokes
-        </span>
-        {kanji.radical && (
-          <span className="text-[11px] text-charcoal-muted">Rad: {kanji.radical}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[11px] bg-paper-muted px-1.5 py-0.5 rounded">
+            {kanji.strokeCount} strokes
+          </span>
+          {kanji.radical && (
+            <span className="text-[11px] text-charcoal-muted hidden sm:inline">Rad: {kanji.radical}</span>
+          )}
+        </div>
+        {showChapter && (
+          <span className="text-[10px] font-semibold text-accent bg-accent-surface px-1.5 py-0.5 rounded border border-accent/20">
+            Ch. {kanji.chapter}
+          </span>
         )}
       </div>
 
