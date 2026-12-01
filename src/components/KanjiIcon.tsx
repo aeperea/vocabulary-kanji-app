@@ -5,7 +5,7 @@ interface KanjiIconProps {
 }
 
 /**
- * Displays the kanji character 「漢」 sized and aligned to drop in cleanly
+ * Displays the kanji character 「字」 sized and aligned to drop in cleanly
  * alongside Lucide icons (accepts standard w-* / h-* / text-* classes).
  */
 export const KanjiIcon: React.FC<KanjiIconProps> = ({ className = 'w-4 h-4' }) => {
@@ -28,7 +28,7 @@ export const KanjiIcon: React.FC<KanjiIconProps> = ({ className = 'w-4 h-4' }) =
             "'Noto Sans JP', 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic', sans-serif",
         }}
       >
-        漢
+        字
       </text>
     </svg>
   )
