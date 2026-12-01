@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import {
   BookA,
   CheckCircle2,
-  PenTool,
   Sparkles,
   ArrowRight,
   Search,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Chapter, KanjiItem, VOCAB_CATEGORY_LABELS } from '../types'
 import { JapaneseText } from './JapaneseText'
+import { KanjiIcon } from './KanjiIcon'
 import { AudioPlayButton } from './AudioPlayButton'
 import { KanjiCard } from './kanji/KanjiCard'
 import { KanjiDetailModal } from './kanji/KanjiDetailModal'
@@ -177,7 +177,7 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
         >
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 flex-shrink-0 group-hover:scale-105 transition-transform">
-              <PenTool className="w-5 h-5" />
+              <KanjiIcon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -359,7 +359,7 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
                 <div>
                   <div className="flex items-center justify-between mb-3 px-1">
                     <h3 className="text-sm font-bold text-charcoal flex items-center gap-2 uppercase tracking-wider text-xs">
-                      <PenTool className="w-3.5 h-3.5 text-accent" />
+                      <KanjiIcon className="w-4 h-4 text-accent" />
                       <span>Kanji Hits ({displayedKanjiHits.length})</span>
                     </h3>
                   </div>
@@ -608,7 +608,7 @@ export const ChapterSelectionView: React.FC<ChapterSelectionViewProps> = ({ chap
                           params={{ chapterId: String(chapter.number), section: 'kanji' }}
                           className="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-accent text-white hover:bg-accent-hover shadow-soft hover:shadow transition-all group/btn"
                         >
-                          <PenTool className="w-4 h-4 text-white group-hover/btn:scale-110 transition-transform flex-shrink-0" />
+                          <KanjiIcon className="w-4 h-4 text-white group-hover/btn:scale-110 transition-transform flex-shrink-0" />
                           <div className="flex flex-col text-left min-w-0">
                             <span className="leading-tight text-white font-bold">Kanji</span>
                             <span className="text-[10px] text-white/80 font-normal truncate">

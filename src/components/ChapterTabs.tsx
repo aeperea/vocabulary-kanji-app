@@ -1,8 +1,9 @@
 import React from 'react'
 import { Link } from '@tanstack/react-router'
-import { BookA, ChevronLeft, ChevronRight, PenTool } from 'lucide-react'
+import { BookA, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Chapter } from '../types'
 import { JapaneseText } from './JapaneseText'
+import { KanjiIcon } from './KanjiIcon'
 
 interface ChapterTabsProps {
   chapter: Chapter
@@ -109,7 +110,7 @@ export const ChapterTabs: React.FC<ChapterTabsProps> = ({
                   : 'text-charcoal-light hover:text-charcoal hover:bg-paper-muted'
               }`}
             >
-              <PenTool className="w-4 h-4" />
+              <KanjiIcon className="w-4 h-4" />
               <span>Kanji</span>
               {chapter.kanjiCount > 0 && (
                 <span
@@ -128,7 +129,7 @@ export const ChapterTabs: React.FC<ChapterTabsProps> = ({
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-xs text-charcoal-muted/60 bg-paper-muted/50 cursor-not-allowed"
               title="Kanji study begins in Chapter 3"
             >
-              <PenTool className="w-4 h-4 opacity-50" />
+              <KanjiIcon className="w-4 h-4 opacity-50" />
               <span>Kanji (Begins Ch. 3)</span>
             </div>
           )}
