@@ -27,8 +27,8 @@ export const AllVocabularyView: React.FC = () => {
     <div className="pt-6">
       {/* Top Header Banner */}
       <div className="max-w-5xl mx-auto px-4 mb-6 pb-5 border-b border-paper-border">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-surface border border-accent/20 text-[11px] font-semibold text-accent mb-2">
               <Sparkles className="w-3 h-3" />
               <span>Complete Dictionary &bull; 1,720 Words</span>
@@ -41,8 +41,8 @@ export const AllVocabularyView: React.FC = () => {
             </p>
           </div>
 
-          {/* Quick Volume & Chapter Selector */}
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Quick Volume & Chapter Selector (Top Right) */}
+          <div className="flex flex-col items-start md:items-end gap-2.5 flex-shrink-0">
             {/* Volume selector tabs */}
             <div className="flex items-center gap-1 p-1 bg-paper-card border border-paper-border rounded-xl shadow-soft text-xs">
               <button
@@ -50,7 +50,7 @@ export const AllVocabularyView: React.FC = () => {
                   setSelectedVolume('all')
                   setSelectedChapter('all')
                 }}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
                   selectedVolume === 'all' && selectedChapter === 'all'
                     ? 'bg-accent text-white font-semibold'
                     : 'text-charcoal-light hover:text-charcoal hover:bg-paper-muted'
@@ -63,7 +63,7 @@ export const AllVocabularyView: React.FC = () => {
                   setSelectedVolume(1)
                   setSelectedChapter('all')
                 }}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
                   selectedVolume === 1 && selectedChapter === 'all'
                     ? 'bg-accent text-white font-semibold'
                     : 'text-charcoal-light hover:text-charcoal hover:bg-paper-muted'
@@ -76,7 +76,7 @@ export const AllVocabularyView: React.FC = () => {
                   setSelectedVolume(2)
                   setSelectedChapter('all')
                 }}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
                   selectedVolume === 2 && selectedChapter === 'all'
                     ? 'bg-accent text-white font-semibold'
                     : 'text-charcoal-light hover:text-charcoal hover:bg-paper-muted'
